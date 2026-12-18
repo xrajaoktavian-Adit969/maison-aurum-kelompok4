@@ -1,0 +1,127 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-ink text-cream font-sans antialiased;
+}
+
+::selection {
+  background: #c9a45c;
+  color: #0a0a0a;
+}
+
+@layer components {
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-none bg-gold-500 px-7 py-3 text-xs font-medium uppercase tracking-[0.2em] text-ink transition duration-300 hover:bg-gold-300 hover:shadow-[0_0_30px_-5px_rgba(201,164,92,0.7)] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-none border border-gold-500/70 px-7 py-3 text-xs font-medium uppercase tracking-[0.2em] text-gold-300 transition duration-300 hover:border-gold-300 hover:bg-gold-500/10 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-sm {
+    @apply px-4 py-2 text-[10px];
+  }
+  .input-lux {
+    @apply w-full border border-gold-600/40 bg-ink-800 px-4 py-3 text-sm text-cream placeholder:text-cream/30 outline-none transition focus:border-gold-400 focus:bg-ink-700;
+  }
+  .label-lux {
+    @apply mb-2 block text-[11px] uppercase tracking-[0.2em] text-gold-400;
+  }
+  .card-lux {
+    @apply border border-gold-600/25 bg-ink-800/80;
+  }
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.35em] text-gold-400;
+  }
+  .gold-text {
+    background: linear-gradient(100deg, #a98543 10%, #f0e2bd 35%, #c9a45c 55%, #f0e2bd 75%, #a98543 95%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 6s linear infinite;
+  }
+  .divider-gold {
+    @apply mx-auto h-px w-24 bg-gradient-to-r from-transparent via-gold-500 to-transparent;
+  }
+}
+
+/* Animasi muncul saat di-scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .animate-fade-up,
+  .animate-float,
+  .animate-marquee,
+  .gold-text {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ===== Tema terang (krem-emas) khusus panel admin ===== */
+.admin-light {
+  color-scheme: light;
+  color: #292524;
+  background: linear-gradient(135deg, #f6ecd9 0%, #fbf6ec 45%, #f2e6cf 100%);
+}
+.admin-light .card-lux {
+  background: #fffdf8;
+  border: 1px solid #eadcbc;
+  border-radius: 1rem;
+  box-shadow: 0 14px 34px -22px rgba(120, 90, 30, 0.45);
+}
+.admin-light .input-lux {
+  background: #ffffff;
+  color: #292524;
+  border-color: #e2d2ae;
+  border-radius: 0.6rem;
+}
+.admin-light .input-lux::placeholder { color: #a8a29e; }
+.admin-light .input-lux:focus { background: #fff; border-color: #b8862c; }
+.admin-light .label-lux,
+.admin-light .eyebrow { color: #8a6420; }
+.admin-light .gold-text {
+  background: linear-gradient(100deg, #7a5a1e 10%, #b8862c 50%, #7a5a1e 90%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.admin-light .btn-outline { color: #7a5a1e; border-color: #c9a45c; }
+.admin-light .btn-outline:hover { background: rgba(201, 164, 92, 0.15); border-color: #a98543; }
+.admin-light .btn-gold { color: #fff; background: linear-gradient(135deg, #b8862c, #8f6420); }
+.admin-light .btn-gold:hover { background: linear-gradient(135deg, #c9962f, #a1741f); box-shadow: 0 10px 24px -10px rgba(143, 100, 32, 0.7); }
+.admin-light .text-cream { color: #292524 !important; }
+.admin-light [class*='text-cream/'] { color: #78716c !important; }
+.admin-light [class*='text-gold-'] { color: #8a6420 !important; }
+.admin-light [class*='text-rose-'] { color: #be123c !important; }
+.admin-light [class*='text-amber-'] { color: #b45309 !important; }
+.admin-light [class*='text-sky-'] { color: #0369a1 !important; }
+.admin-light [class*='text-violet-'] { color: #6d28d9 !important; }
+.admin-light [class*='text-emerald-'] { color: #047857 !important; }
+.admin-light [class*='divide-gold-600'] > :not([hidden]) ~ :not([hidden]) { border-color: #efe3c8; }
+.admin-light thead { border-color: #eadcbc; }
+.admin-light .bg-ink-700 { background: #f3e8d3; }
+.admin-light .bg-ink-800 { background: #ffffff; }
+.admin-light ::selection { background: #c9a45c; color: #fff; }
