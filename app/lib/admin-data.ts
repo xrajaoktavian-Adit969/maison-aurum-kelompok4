@@ -12,3 +12,10 @@ export async function fetchDashboardSummary(): Promise<DashboardSummary> {
   `);
   return rows[0];
 }
+
+export async function fetchAdminProducts() {
+  const { rows } = await pool.query(
+    'SELECT id, name, price, stock FROM products ORDER BY created_at DESC'
+  );
+  return rows;
+}
