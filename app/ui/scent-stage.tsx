@@ -5,6 +5,7 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import type { Product } from '@/app/lib/definitions';
 import { formatRupiah } from '@/app/lib/utils';
+import { GOLD, setAroma } from '@/app/ui/aroma';
 import { LiveBottle, type LiveBottleHandle } from '@/app/ui/live-bottle';
 import { Mark } from '@/app/ui/mark';
 import { Mist, type MistHandle } from '@/app/ui/mist';
@@ -41,6 +42,10 @@ export function ScentStage({ scents }: { scents: Scent[] }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const scent = scents[index];
+
+  useEffect(() => setAroma(scent.accent), [scent.accent]);
+  useEffect(() => () => setAroma(GOLD), []);
+
   const words = scent.name.split(' ');
   const half = Math.ceil(words.length / 2);
   const [left, right] = [words.slice(0, half).join(' '), words.slice(half).join(' ')];
@@ -110,12 +115,12 @@ export function ScentStage({ scents }: { scents: Scent[] }) {
   ].filter(([, v]) => v);
 
   return (
-    <section ref={stage} aria-label="Parfum pilihan" className="relative isolate overflow-hidden">
+    <section ref={stage} aria-label="Parfum pilihan" className="relative isolate -mt-[6rem] overflow-hidden">
       <Mist ref={mist} accent={scent.accent} className="-z-20" />
       <Net className="net-fade -z-10 opacity-75 mix-blend-screen" />
 
       <div
-        className="mx-auto grid max-w-7xl grid-cols-1 px-5 pt-8 md:px-8 lg:min-h-[min(calc(100svh-5rem),62rem)] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr_auto_auto] lg:px-8"
+        className="mx-auto grid max-w-7xl grid-cols-1 px-5 pt-32 md:px-8 lg:min-h-[min(100svh,66rem)] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr_auto_auto] lg:px-8"
         style={{ containerType: 'inline-size' }}
       >
         <h1 className="relative max-w-[16rem] font-display text-2xl leading-[1.15] text-cream lg:col-start-1 lg:row-start-1 lg:max-w-xs lg:text-3xl">

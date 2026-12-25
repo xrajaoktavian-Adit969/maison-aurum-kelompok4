@@ -31,7 +31,7 @@ test('halaman admin pas di layar HP', async ({ page }) => {
 
 test('menu HP menutup setelah link diklik', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('Menu').click();
+  await page.getByLabel('Menu', { exact: true }).click();
   await page.locator('details').getByRole('link', { name: 'Koleksi' }).click();
   await expect(page).toHaveURL('/produk');
   await expect(page.locator('details')).not.toHaveAttribute('open');
@@ -109,4 +109,32 @@ test('jaring, coretan judul, dan animasi Lottie muncul', async ({ page }) => {
   await expect(page.locator('h1 .rough-annotation path').first()).toBeAttached();
   await page.getByRole('heading', { name: 'Belanja tanpa ribet' }).scrollIntoViewIfNeeded();
   for (const nama of ['antar', 'bayar', 'batal']) await expect(page.locator(`[data-lottie=${nama}] svg`)).toBeVisible();
+});
+
+test('menu atas: ombak naik di menu yang ditunjuk, warna ikut parfum', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/produk');
+  const menu = page.getByRole('navigation', { name: 'Menu utama' });
+  await expect(menu.locator('[aria-current=page]')).toHaveText('Koleksi');
+  const wanita = menu.getByRole('link', { name: 'Wanita' });
+
+  // Tinggi cairan (piksel berwarna teratas) tepat di bawah menu Wanita
+  const permukaan = () =>
+    wanita.evaluate((el) => {
+      const c = document.querySelector<HTMLCanvasElement>('.tube canvas')!;
+      const b = c.getBoundingClientRect();
+      const k = c.width / b.width;
+      const r = el.getBoundingClientRect();
+      const d = c.getContext('2d')!.getImageData(Math.round((r.left + r.width / 2 - b.left) * k), 0, 1, c.height).data;
+      for (let y = 0; y < c.height; y++) if (d[y * 4 + 3] > 200) return y / c.height;
+      return 1;
+    });
+  await page.mouse.move(5, 700);
+  await page.waitForTimeout(1_500);
+  const tenang = await permukaan();
+  await wanita.hover();
+  await expect.poll(permukaan).toBeLessThan(tenang - 0.15);
+  await wanita.click();
+  await expect(page).toHaveURL(/kategori=wanita/);
+  await expect(menu.locator('[aria-current=page]')).toHaveText('Wanita');
 });
