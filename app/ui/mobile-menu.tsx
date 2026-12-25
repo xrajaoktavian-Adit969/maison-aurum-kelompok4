@@ -24,7 +24,7 @@ export function MobileMenu({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <details ref={ref} className="group relative md:hidden">
+    <details ref={ref} className="group relative lg:hidden">
       <summary
         aria-label="Menu"
         className="flex cursor-pointer list-none items-center text-gold-300 [&::-webkit-details-marker]:hidden"

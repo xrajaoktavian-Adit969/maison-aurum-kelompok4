@@ -1,13 +1,6 @@
-// Botol parfum berbentuk SVG (tanpa file gambar). Warna cairan mengikuti `accent` produk.
-function mix(hex: string, target: number, amount: number) {
-  const n = parseInt(hex.replace('#', '').padEnd(6, '0').slice(0, 6), 16);
-  const ch = (v: number) => Math.round(v + (target - v) * amount);
-  const r = ch((n >> 16) & 255);
-  const g = ch((n >> 8) & 255);
-  const b = ch(n & 255);
-  return `#${[r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('')}`;
-}
+import { mix } from '@/app/ui/color';
 
+// Botol parfum berbentuk SVG (tanpa file gambar). Warna cairan mengikuti `accent` produk.
 export function Bottle({
   accent = '#c9a45c',
   size = 50,

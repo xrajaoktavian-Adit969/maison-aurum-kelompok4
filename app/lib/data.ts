@@ -12,10 +12,10 @@ const PRODUCT_SELECT = `
   EXISTS (SELECT 1 FROM wishlist w WHERE w.product_id = p.id AND w.user_id = $1::uuid) AS liked`;
 
 // ---------- Toko ----------
-export async function fetchFeaturedProducts(userId?: string): Promise<Product[]> {
+export async function fetchFeaturedProducts(userId?: string, limit = 4): Promise<Product[]> {
   const { rows } = await pool.query<Product>(
-    `SELECT ${PRODUCT_SELECT} FROM products p WHERE p.featured ORDER BY p.created_at, p.name LIMIT 4`,
-    [userId ?? null],
+    `SELECT ${PRODUCT_SELECT} FROM products p WHERE p.featured ORDER BY p.created_at, p.name LIMIT $2`,
+    [userId ?? null, limit],
   );
   return rows;
 }
@@ -70,9 +70,11 @@ export async function fetchProductReviews(productId: string): Promise<Review[]> 
 
 export async function fetchLatestReviews(limit = 3): Promise<Review[]> {
   const { rows } = await pool.query<Review>(
-    `SELECT r.id, r.rating, r.comment, r.created_at, u.name AS user_name, p.name AS product_name, p.slug AS product_slug
+    `SELECT * FROM (
+     SELECT DISTINCT ON (lower(r.comment)) r.id, r.rating, r.comment, r.created_at, u.name AS user_name, p.name AS product_name, p.slug AS product_slug, p.accent AS product_accent
      FROM reviews r JOIN users u ON u.id = r.user_id JOIN products p ON p.id = r.product_id
-     WHERE r.rating >= 4 AND length(r.comment) > 0 ORDER BY r.created_at DESC LIMIT $1`,
+     WHERE r.rating >= 4 AND length(r.comment) > 0 ORDER BY lower(r.comment), r.created_at DESC
+     ) terbaru ORDER BY created_at DESC LIMIT $1`,
     [limit],
   );
   return rows;

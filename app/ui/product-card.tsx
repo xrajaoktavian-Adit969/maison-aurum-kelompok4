@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import type { Product } from '@/app/lib/definitions';
 import { formatRupiah } from '@/app/lib/utils';
@@ -10,9 +11,13 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="group card-lux relative overflow-hidden transition duration-500 hover:-translate-y-1.5 hover:border-gold-400/60 hover:shadow-[0_20px_60px_-20px_rgba(201,164,92,0.35)]">
       <Link href={`/produk/${product.slug}`} className="block">
-        <div className="relative aspect-[4/5] overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#2a251c_0%,#0d0c0b_75%)]">
-          <div className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100 bg-[radial-gradient(circle_at_50%_55%,rgba(201,164,92,0.22),transparent_60%)]" />
-          <div className="relative mx-auto h-full w-3/5 py-8 transition-transform duration-700 group-hover:scale-105">
+        <div
+          className="scent-card relative aspect-[4/5] overflow-hidden"
+          style={{ '--acc': product.accent } as CSSProperties}
+        >
+          <span aria-hidden="true" className="puff" />
+          <span aria-hidden="true" className="puff puff-2" />
+          <div className="relative mx-auto h-full w-3/5 py-8 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2 group-hover:-rotate-3">
             <ProductVisual accent={product.accent} imageUrl={product.image_url} size={product.size_ml} name={product.name} />
           </div>
           {soldOut && (
@@ -21,11 +26,11 @@ export function ProductCard({ product }: { product: Product }) {
             </span>
           )}
         </div>
-        <div className="space-y-2 p-5 text-center">
-          <p className="eyebrow !text-[10px]">
+        <div className="space-y-2 px-2 py-4 text-center sm:p-5">
+          <p className="eyebrow !text-[10px] max-sm:!tracking-[0.12em]">
             {product.category} · {product.size_ml} ml
           </p>
-          <h3 className="font-display text-2xl leading-tight text-cream">{product.name}</h3>
+          <h3 className="font-display text-xl leading-tight text-cream sm:text-2xl">{product.name}</h3>
           <div className="flex items-center justify-center gap-2 text-xs text-cream/50">
             <Stars rating={product.avg_rating} className="h-3.5 w-3.5" />
             <span>({product.review_count})</span>
