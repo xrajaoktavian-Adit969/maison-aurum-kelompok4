@@ -6,7 +6,13 @@ import { useEffect } from 'react';
 export function ScrollTop() {
   useEffect(() => {
     // Pakai kurung kurawal: di Chrome terbaru scrollTo mengembalikan Promise, dan React menganggapnya fungsi pembersih
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    const keAtas = () => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    keAtas();
+    // Gulir halus dari halaman lama yang belum selesai bisa menggeser 1px sesudahnya, jadi diulang di frame berikutnya
+    const frame = requestAnimationFrame(keAtas);
+    return () => cancelAnimationFrame(frame);
   }, []);
   return null;
 }
