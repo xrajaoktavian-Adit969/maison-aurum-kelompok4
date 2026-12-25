@@ -2,11 +2,14 @@
 
 import { useEffect, useId, useImperativeHandle, useRef, type Ref } from 'react';
 import { mix } from '@/app/ui/color';
-import { isStill } from '@/app/ui/motion';
 
 export type LiveBottleHandle = {
-  /** Menekan tutup botol. Mengembalikan posisi lubang semprot di layar. */
+  /** Menekan tutup sekali. Mengembalikan posisi lubang semprot di layar. */
   press: () => { x: number; y: number } | null;
+  /** Menahan (true) atau melepas (false) tutup botol. */
+  hold: (down: boolean) => void;
+  /** Mengeluarkan titik-titik cairan dari lubang semprot. */
+  emit: () => { x: number; y: number } | null;
 };
 
 const ease = { transition: 'stop-color 1.1s ease' };
@@ -30,37 +33,43 @@ export function LiveBottle({
   const drops = useRef<SVGGElement>(null);
   const kick = useRef<(force: number) => void>(() => {});
 
-  useImperativeHandle(ref, () => ({
-    press() {
-      if (!svg.current || !cap.current) return null;
-      const still = isStill();
-      if (!still) {
-        cap.current.animate(
-          [{ transform: 'translateY(0)' }, { transform: 'translateY(7px)', offset: 0.25 }, { transform: 'translateY(0)' }],
-          { duration: 420, easing: 'ease-out' },
+  useImperativeHandle(ref, () => {
+    const hold = (down: boolean) => {
+      if (cap.current) cap.current.style.transform = down ? 'translateY(11px)' : '';
+      if (down) kick.current(Math.random() < 0.5 ? -9 : 9);
+    };
+    const emit = () => {
+      if (!svg.current) return null;
+      drops.current?.querySelectorAll('circle').forEach((c) => {
+        const angle = -(20 + Math.random() * 140) * (Math.PI / 180);
+        const far = 60 + Math.random() * 110;
+        const x = Math.cos(angle) * far;
+        const y = Math.sin(angle) * far * 0.75;
+        c.animate(
+          [
+            { transform: 'translate(0,8px)', opacity: 0.95 },
+            { transform: `translate(${x}px, ${y}px)`, opacity: 0.65, offset: 0.5 },
+            { transform: `translate(${x * 1.3}px, ${y + 34}px)`, opacity: 0 },
+          ],
+          { duration: 700 + Math.random() * 600, easing: 'cubic-bezier(0.12,0.7,0.3,1)' },
         );
-        kick.current(Math.random() < 0.5 ? -9 : 9);
-        drops.current?.querySelectorAll('circle').forEach((c, i) => {
-          const angle = (-160 + ((i * 47) % 140)) * (Math.PI / 180);
-          const far = 60 + ((i * 31) % 90);
-          c.animate(
-            [
-              { transform: 'translate(0,0)', opacity: 0.95 },
-              { transform: `translate(${Math.cos(angle) * far}px, ${Math.sin(angle) * far * 0.75}px)`, opacity: 0.6, offset: 0.55 },
-              { transform: `translate(${Math.cos(angle) * far * 1.25}px, ${Math.sin(angle) * far * 0.75 + 26}px)`, opacity: 0 },
-            ],
-            { duration: 900 + ((i * 53) % 500), easing: 'cubic-bezier(0.12,0.7,0.3,1)' },
-          );
-        });
-      }
+      });
       const b = svg.current.getBoundingClientRect();
       return { x: b.left + b.width / 2, y: b.top + b.height * 0.13 };
-    },
-  }));
+    };
+    return {
+      hold,
+      emit,
+      press() {
+        hold(true);
+        setTimeout(() => hold(false), 190);
+        return emit();
+      },
+    };
+  });
 
   // Pegas sederhana: permukaan cairan miring, lalu tenang sendiri
   useEffect(() => {
-    if (isStill()) return;
     let angle = 0;
     let speed = 0;
     let raf = 0;
@@ -157,13 +166,13 @@ export function LiveBottle({
       </text>
 
       <rect x="80" y="82" width="40" height="24" fill={`url(#${id}g)`} />
-      <g ref={cap}>
+      <g ref={cap} style={{ transition: 'transform 0.13s ease-out' }}>
         <rect x="70" y="36" width="60" height="52" rx="5" fill={`url(#${id}g)`} />
         <rect x="70" y="36" width="60" height="5" rx="2.5" fill="#fff" opacity="0.35" />
         <line x1="70" y1="62" x2="130" y2="62" stroke="#5e4518" strokeOpacity="0.45" strokeWidth="0.8" />
       </g>
       <g ref={drops} fill="#fffaf0">
-        {Array.from({ length: 26 }, (_, i) => (
+        {Array.from({ length: 34 }, (_, i) => (
           <circle key={i} cx="100" cy="38" r={0.5 + (i % 4) * 0.35} opacity="0" />
         ))}
       </g>

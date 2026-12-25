@@ -1,14 +1,12 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { isStill } from '@/app/ui/motion';
 
 // Jaring emas di belakang botol (Vanta.js NET)
 export function Net({ className = '' }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (isStill()) return;
     let stop: (() => void) | undefined;
     let gone = false;
     import('@/app/ui/vanta-net')

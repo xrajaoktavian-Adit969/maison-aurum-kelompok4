@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 export default {
   poweredByHeader: false,
+  devIndicators: false, // tanpa tombol "N" di pojok saat npm run dev
   // Folder project ini sebagai akar, walaupun disimpan di dalam folder project lain
   outputFileTracingRoot: import.meta.dirname,
   async headers() {

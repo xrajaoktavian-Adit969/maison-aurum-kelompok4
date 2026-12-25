@@ -54,17 +54,37 @@ test.describe('panggung aroma di beranda', () => {
 
     await stage.getByRole('button', { name: awal, exact: true }).click();
     await expect(terpilih).toHaveText(awal);
-    await expect(stage.getByRole('button', { name: 'Putar parfum otomatis' })).toBeVisible();
     expect(errors).toEqual([]);
   });
 
-  test('tidak bergerak sendiri kalau animasi dimatikan di perangkat', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+  test('menahan tombol menekan tutup botol, melepasnya mengganti parfum', async ({ page }) => {
     await page.goto('/');
+    const tombol = page.getByRole('button', { name: /^Semprot/ });
     const terpilih = page.locator('button[aria-pressed=true]');
     const awal = await terpilih.innerText();
-    await page.waitForTimeout(8_500);
-    await expect(terpilih).toHaveText(awal);
+    await tombol.hover();
+    await page.mouse.down();
+    await expect(tombol).toHaveClass(/is-down/);
+    await page.waitForTimeout(800);
+    await expect(terpilih).toHaveText(awal); // belum berganti selama masih ditahan
+    await page.mouse.up();
+    await expect(tombol).not.toHaveClass(/is-down/);
+    await expect(terpilih).not.toHaveText(awal);
+  });
+
+  test('parfum dan panel kategori berganti sendiri terus-menerus', async ({ page }) => {
+    await page.goto('/');
+    const terpilih = page.locator('button[aria-pressed=true]');
+    await page.getByRole('button', { name: 'Rose Absolu', exact: true }).click();
+    await expect(terpilih).toHaveText('Rose Absolu');
+    await expect(terpilih).not.toHaveText('Rose Absolu', { timeout: 15_000 }); // tetap berjalan setelah dipilih manual
+
+    const aktif = page.locator('.world[data-active=true]');
+    await page.mouse.move(2, 2);
+    await aktif.scrollIntoViewIfNeeded();
+    await page.mouse.move(2, 2);
+    const awal = await aktif.innerText();
+    await expect(aktif).not.toHaveText(awal, { timeout: 15_000 });
   });
 });
 
@@ -89,15 +109,4 @@ test('jaring, coretan judul, dan animasi Lottie muncul', async ({ page }) => {
   await expect(page.locator('h1 .rough-annotation path').first()).toBeAttached();
   await page.getByRole('heading', { name: 'Belanja tanpa ribet' }).scrollIntoViewIfNeeded();
   for (const nama of ['antar', 'bayar', 'batal']) await expect(page.locator(`[data-lottie=${nama}] svg`)).toBeVisible();
-});
-
-test('animasi bisa dinyalakan walaupun dimatikan di perangkat', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Nyalakan animasi' }).click();
-  await expect(page.getByRole('button', { name: 'Matikan animasi' })).toBeVisible();
-  await expect(page.locator('.vanta-canvas')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Matikan animasi' }).click();
-  await expect(page.getByRole('button', { name: 'Nyalakan animasi' })).toBeVisible();
-  await expect(page.locator('.vanta-canvas')).toHaveCount(0);
 });

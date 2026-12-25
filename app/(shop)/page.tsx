@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { auth } from '@/auth';
 import { fetchFeaturedProducts, fetchLatestReviews, fetchProducts } from '@/app/lib/data';
 import { Bottle } from '@/app/ui/bottle';
+import { CategoryPanels } from '@/app/ui/category-panels';
 import { Lottie } from '@/app/ui/lottie';
 import { Mark } from '@/app/ui/mark';
 import { ProductCard } from '@/app/ui/product-card';
@@ -9,12 +10,6 @@ import { Reveal } from '@/app/ui/reveal';
 import { ScentStage, type Scent } from '@/app/ui/scent-stage';
 import { ScentTimeline } from '@/app/ui/scent-timeline';
 import { Stars } from '@/app/ui/stars';
-
-const categories = [
-  { href: '/produk?kategori=pria', title: 'Pria', desc: 'Oud, kayu, dan rempah yang berkarakter', accent: '#7a4a22' },
-  { href: '/produk?kategori=wanita', title: 'Wanita', desc: 'Bunga, ambar, dan manis yang anggun', accent: '#a2334f' },
-  { href: '/produk?kategori=unisex', title: 'Unisex', desc: 'Netral, modern, dan tak lekang waktu', accent: '#4f4478' },
-];
 
 // Sesuai cara kerja toko: ongkir 0, metode di site.ts, dan tombol batal di halaman pesanan
 const features = [
@@ -57,31 +52,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Kategori: panel yang ditunjuk melebar */}
-      <section aria-label="Kategori parfum" className="flex flex-col md:h-[34rem] md:flex-row">
-        {categories.map((c, i) => (
-          <Link
-            key={c.title}
-            href={c.href}
-            className="group relative flex h-60 items-end overflow-hidden p-7 md:items-start transition-[flex-grow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] md:h-auto md:flex-[1_1_0%] md:p-10 md:hover:grow-[1.7] md:focus-visible:grow-[1.7]"
-            style={{
-              background: `linear-gradient(155deg, color-mix(in oklab, ${c.accent} 92%, #fff), color-mix(in oklab, ${c.accent} 45%, #0a0a0a))`,
-            }}
-          >
-            <div className="absolute -bottom-10 -right-4 animate-float md:-bottom-24" style={{ animationDelay: `${i * -2.3}s` }}>
-              <Bottle
-                accent={c.accent}
-                size={50}
-                className="h-72 w-auto rotate-[14deg] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-6 group-hover:rotate-[4deg] md:h-[29rem]"
-              />
-            </div>
-            <div className="relative">
-              <h2 className="font-display text-5xl text-cream md:text-6xl">{c.title}</h2>
-              <p className="mt-2 max-w-[12rem] text-cream/90 md:max-w-xs">{c.desc}</p>
-            </div>
-          </Link>
-        ))}
-      </section>
+      <CategoryPanels />
 
       {rated.products.length > 0 && (
         <section className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-28">

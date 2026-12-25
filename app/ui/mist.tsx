@@ -2,14 +2,13 @@
 
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { glow, type RGB } from '@/app/ui/color';
-import { isStill } from '@/app/ui/motion';
 
 const VERT = 'attribute vec2 v;void main(){gl_Position=vec4(v,0.,1.);}';
 
 // Kabut dari noise bertumpuk. Warna baru (b) menyebar dari titik semprot (o) menutupi warna lama (a).
 const FRAG = `
 precision highp float;
-uniform vec2 r,o,m; uniform float t,k,s; uniform vec3 a,b;
+uniform vec2 r,o,m; uniform float t,k,s,h0; uniform vec3 a,b;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -27,7 +26,8 @@ void main(){
   float halo=exp(-pow(length((uv-vec2(.5,.52))*vec2(ar*.8,1.15)),2.)*4.);
   vec3 deep=c*.17+vec3(.022,.02,.018), lit=mix(c,vec3(1.),.1);
   vec3 col=mix(deep,lit,clamp(n*.5+halo*.34,0.,.8));
-  col+=mix(lit,vec3(1.),.35)*burst*.75;
+  float jet=h0*smoothstep(.12+.5*h0,0.,dist+(fbm(p*3.+vec2(0.,-t*.6))-.5)*.5);
+  col+=mix(lit,vec3(1.),.35)*max(burst*.75,jet*.85);
   col*=1.-.5*smoothstep(.35,1.,length((uv-.5)*vec2(1.25,1.)));
   col+=(h(gl_FragCoord.xy+t)-.5)*.018;
   gl_FragColor=vec4(col,1.);
@@ -36,6 +36,8 @@ void main(){
 export type MistHandle = {
   /** Semburan dari satu titik, dalam pecahan ukuran area (0..1, y dari atas). */
   spray: (x: number, y: number) => void;
+  /** Semburan terus-menerus selama tombol ditahan. */
+  hold: (down: boolean, x?: number, y?: number) => void;
 };
 
 export function Mist({ accent, className = '', ref }: { accent: string; className?: string; ref?: Ref<MistHandle> }) {
@@ -48,7 +50,8 @@ export function Mist({ accent, className = '', ref }: { accent: string; classNam
     sprayedAt: -10,
     pointer: [0.5, 0.5],
     target: [0.5, 0.5],
-    redraw: () => {},
+    held: false,
+    jet: 0,
   });
   const first = useRef(true);
   const now = () => performance.now() / 1000;
@@ -57,7 +60,10 @@ export function Mist({ accent, className = '', ref }: { accent: string; classNam
     spray(x, y) {
       state.current.origin = [x, 1 - y];
       state.current.sprayedAt = now();
-      state.current.redraw();
+    },
+    hold(down, x = 0.5, y = 0.3) {
+      state.current.held = down;
+      if (down) state.current.origin = [x, 1 - y];
     },
   }));
 
@@ -70,7 +76,6 @@ export function Mist({ accent, className = '', ref }: { accent: string; classNam
     s.from = s.to;
     s.to = glow(accent);
     s.changedAt = now();
-    s.redraw();
   }, [accent]);
 
   useEffect(() => {
@@ -81,7 +86,6 @@ export function Mist({ accent, className = '', ref }: { accent: string; classNam
       return;
     }
     const s = state.current;
-    const still = isStill();
 
     const compile = (type: number, src: string) => {
       const sh = gl.createShader(type)!;
@@ -104,7 +108,7 @@ export function Mist({ accent, className = '', ref }: { accent: string; classNam
     gl.bindAttribLocation(prog, 0, 'v');
     gl.vertexAttribPointer(gl.getAttribLocation(prog, 'v'), 2, gl.FLOAT, false, 0, 0);
     const u = (name: string) => gl.getUniformLocation(prog, name);
-    const loc = { r: u('r'), o: u('o'), m: u('m'), t: u('t'), k: u('k'), s: u('s'), a: u('a'), b: u('b') };
+    const loc = { r: u('r'), o: u('o'), m: u('m'), t: u('t'), k: u('k'), s: u('s'), h0: u('h0'), a: u('a'), b: u('b') };
 
     const draw = () => {
       const t = now();
@@ -112,9 +116,11 @@ export function Mist({ accent, className = '', ref }: { accent: string; classNam
       gl.uniform2f(loc.r, canvas.width, canvas.height);
       gl.uniform2f(loc.o, s.origin[0], s.origin[1]);
       gl.uniform2f(loc.m, s.pointer[0], s.pointer[1]);
-      gl.uniform1f(loc.t, still ? 12 : (t * 2.4) % 3600);
-      gl.uniform1f(loc.k, still ? 1 : Math.min(1, (t - s.changedAt) / 1.7));
-      gl.uniform1f(loc.s, still ? 10 : t - s.sprayedAt);
+      gl.uniform1f(loc.t, (t * 2.4) % 3600);
+      gl.uniform1f(loc.k, Math.min(1, (t - s.changedAt) / 1.7));
+      gl.uniform1f(loc.s, t - s.sprayedAt);
+      s.jet += ((s.held ? 1 : 0) - s.jet) * (s.held ? 0.09 : 0.05);
+      gl.uniform1f(loc.h0, s.jet);
       gl.uniform3fv(loc.a, s.from);
       gl.uniform3fv(loc.b, s.to);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -131,10 +137,6 @@ export function Mist({ accent, className = '', ref }: { accent: string; classNam
     };
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
-    if (still) {
-      s.redraw = draw;
-      return () => ro.disconnect();
-    }
 
     let raf = 0;
     let last = 0;
