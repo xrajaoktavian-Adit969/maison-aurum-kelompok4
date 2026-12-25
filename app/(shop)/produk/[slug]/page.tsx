@@ -6,6 +6,7 @@ import { addToCart } from '@/app/lib/actions';
 import { fetchProductBySlug, fetchProductReviews, fetchUserReview } from '@/app/lib/data';
 import { formatDate, formatRupiah } from '@/app/lib/utils';
 import { ProductVisual } from '@/app/ui/product-visual';
+import { ScentVisual } from '@/app/ui/scent-visual';
 import { ReviewForm } from '@/app/ui/review-form';
 import { Stars } from '@/app/ui/stars';
 import { WishlistButton } from '@/app/ui/wishlist-button';
@@ -16,7 +17,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { slug } = await props.params;
   const p = await fetchProductBySlug(slug);
-  return { title: p ? p.name : 'Parfum tidak ditemukan' };
+  if (!p) return { title: 'Parfum tidak ditemukan' };
+  return { title: p.name, description: p.description || undefined };
 }
 
 export default async function ProductDetailPage(props: Props) {
@@ -41,7 +43,7 @@ export default async function ProductDetailPage(props: Props) {
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-12 md:px-8">
-      <nav className="mb-8 text-xs uppercase tracking-[0.2em] text-cream/40">
+      <nav className="mb-8 [overflow-wrap:anywhere] text-xs uppercase tracking-[0.2em] text-cream/40">
         <Link href="/" className="hover:text-gold-300">Beranda</Link> /{' '}
         <Link href="/produk" className="hover:text-gold-300">Koleksi</Link> /{' '}
         <Link href={`/produk?kategori=${product.category}`} className="hover:text-gold-300">{product.category}</Link> /{' '}
@@ -50,19 +52,20 @@ export default async function ProductDetailPage(props: Props) {
 
       <div className="grid gap-12 lg:grid-cols-2">
         {/* Visual */}
-        <div className="relative flex aspect-square items-center justify-center overflow-hidden border border-gold-600/25 bg-[radial-gradient(ellipse_at_50%_40%,#2a251c_0%,#0d0c0b_75%)] lg:aspect-[4/5]">
-          <div className="absolute h-3/4 w-3/4 animate-glow rounded-full bg-gold-500/15 blur-3xl" />
-          <div className="relative h-4/5 w-3/5 animate-float">
+        {product.image_url ? (
+          <div className="aspect-square overflow-hidden lg:aspect-[4/5]">
             <ProductVisual accent={product.accent} imageUrl={product.image_url} size={product.size_ml} name={product.name} />
           </div>
-        </div>
+        ) : (
+          <ScentVisual accent={product.accent} size={product.size_ml} name={product.name} className="aspect-square lg:sticky lg:top-28 lg:aspect-auto lg:h-[min(calc(100svh-8rem),46rem)]" />
+        )}
 
         {/* Info */}
         <div className="animate-fade-up">
           <p className="eyebrow">
             {product.brand} · {product.category}
           </p>
-          <h1 className="mt-4 font-display text-5xl leading-tight md:text-6xl">{product.name}</h1>
+          <h1 className="mt-4 font-display text-5xl leading-tight [overflow-wrap:anywhere] md:text-6xl">{product.name}</h1>
           <div className="mt-4 flex items-center gap-3 text-sm text-cream/55">
             <Stars rating={product.avg_rating} />
             <span>

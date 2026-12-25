@@ -44,7 +44,7 @@ export function RevenueChart({ months, upToMonth }: { months: MonthRow[]; upToMo
                 style={{ bottom: `${(t / top) * 100}%` }}
               />
             ))}
-            <div className="absolute inset-0 flex items-end gap-1.5 px-1 sm:gap-3 sm:px-3">
+            <div className="absolute inset-0 flex items-end gap-1 px-1 sm:gap-3 sm:px-3">
               {months.map((m) => {
                 const future = m.month > upToMonth;
                 const pct = (m.revenue / (top * 1_000_000)) * 100;
@@ -61,7 +61,13 @@ export function RevenueChart({ months, upToMonth }: { months: MonthRow[]; upToMo
                       style={{ height: m.revenue > 0 ? `${Math.max(pct, 1.5)}%` : '3px' }}
                     >
                       {!future && (
-                        <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-stone-900 px-3 py-2 text-xs leading-5 text-white opacity-0 shadow-xl transition group-hover:opacity-100">
+                        <span
+                          className={clsx(
+                            'pointer-events-none absolute bottom-full z-10 mb-2 whitespace-nowrap rounded-lg bg-stone-900 px-3 py-2 text-xs leading-5 text-white opacity-0 shadow-xl transition group-hover:opacity-100',
+                            // Bulan di tepi grafik membuka ke dalam, supaya tidak keluar layar
+                            m.month <= 4 ? 'left-0' : m.month >= 9 ? 'right-0' : 'left-1/2 -translate-x-1/2',
+                          )}
+                        >
                           <b>{MONTHS_SHORT[m.month - 1]}</b>: {formatRupiah(m.revenue)}
                           <br />
                           {change === null ? (
@@ -79,10 +85,13 @@ export function RevenueChart({ months, upToMonth }: { months: MonthRow[]; upToMo
               })}
             </div>
           </div>
-          <div className="flex gap-1.5 px-1 pt-2 sm:gap-3 sm:px-3">
+          <div className="flex gap-1 px-1 pt-2 sm:gap-3 sm:px-3">
             {months.map((m) => (
-              <span key={m.month} className="flex-1 text-center text-[10px] text-stone-500 sm:text-xs">
-                {MONTHS_SHORT[m.month - 1]}
+              <span key={m.month} className="min-w-0 flex-1 text-center text-[11px] text-stone-500 sm:text-xs">
+                <span className="hidden sm:inline">{MONTHS_SHORT[m.month - 1]}</span>
+                <abbr title={MONTHS_SHORT[m.month - 1]} className="no-underline sm:hidden">
+                  {MONTHS_SHORT[m.month - 1][0]}
+                </abbr>
               </span>
             ))}
           </div>

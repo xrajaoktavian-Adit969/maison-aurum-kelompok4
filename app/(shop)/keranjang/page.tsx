@@ -6,6 +6,7 @@ import { fetchActiveOrders, fetchCart } from '@/app/lib/data';
 import { formatDate, formatRupiah } from '@/app/lib/utils';
 import { StatusBadge } from '@/app/ui/status-badge';
 import { ProductVisual } from '@/app/ui/product-visual';
+import { ScrollTop } from '@/app/ui/scroll-top';
 
 export const metadata: Metadata = { title: 'Keranjang' };
 
@@ -16,6 +17,7 @@ export default async function CartPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-16 md:px-8">
+      <ScrollTop />
       <h1 className="font-display text-5xl">
         Keranjang <span className="gold-text italic">Belanja</span>
       </h1>
@@ -44,9 +46,9 @@ export default async function CartPage() {
                 >
                   <ProductVisual accent={it.accent} imageUrl={it.image_url} size={it.size_ml} name={it.name} />
                 </Link>
-                <div className="flex flex-1 flex-col justify-between">
-                  <div className="flex justify-between gap-4">
-                    <div>
+                <div className="flex min-w-0 flex-1 flex-col justify-between">
+                  <div className="flex flex-col justify-between gap-1 sm:flex-row sm:gap-4">
+                    <div className="min-w-0 [overflow-wrap:anywhere]">
                       <Link href={`/produk/${it.slug}`} className="font-display text-2xl hover:text-gold-300">
                         {it.name}
                       </Link>
@@ -54,7 +56,7 @@ export default async function CartPage() {
                         {it.category} · {it.size_ml} ml
                       </p>
                     </div>
-                    <p className="font-display text-xl text-gold-300">{formatRupiah(it.price * it.quantity)}</p>
+                    <p className="shrink-0 font-display text-xl text-gold-300">{formatRupiah(it.price * it.quantity)}</p>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center border border-gold-600/40">
@@ -129,9 +131,9 @@ export default async function CartPage() {
               <li key={o.id}>
                 <Link
                   href={`/pesanan/${o.id}`}
-                  className="card-lux flex flex-wrap items-center justify-between gap-4 p-6 transition hover:border-gold-400/60"
+                  className="card-lux flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4 transition hover:border-gold-400/60"
                 >
-                  <div className="min-w-0 flex-1">
+                  <div className="w-full min-w-0 sm:flex-1">
                     <p className="text-xs uppercase tracking-[0.2em] text-gold-400">
                       Pesanan #{o.id.slice(0, 8).toUpperCase()} · {formatDate(o.created_at)}
                     </p>

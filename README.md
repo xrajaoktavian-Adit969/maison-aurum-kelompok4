@@ -20,3 +20,25 @@ npm run setup        (membuat .env, lalu isi POSTGRES_URL)
 npm run seed         (membuat tabel dan data awal)
 npm run dev
 ```
+
+`npm run seed` menampilkan password admin satu kali saat akun admin pertama dibuat. Untuk menggantinya kapan saja:
+
+```
+npm run ganti-password
+```
+
+## Tes otomatis
+
+Setiap Pull Request dites otomatis di GitHub (tab Actions): login, pendaftaran, hak akses, checkout, stok, kelola produk, dan tampilan HP. Tes memakai database sementara, bukan database website.
+
+Menjalankan di laptop butuh Postgres lokal:
+
+```
+npx playwright install chromium
+npm run build
+TEST_DATABASE_URL=postgresql://postgres:PASSWORD@localhost:5432/postgres npm test
+```
+
+## Keamanan login
+
+Setelah 5 kali gagal untuk satu akun, login dari jaringan yang sama dikunci 15 menit. Tabel `login_attempts` dibuat otomatis.

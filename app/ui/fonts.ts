@@ -1,13 +1,25 @@
-import { Cormorant_Garamond, Jost } from 'next/font/google';
+import localFont from 'next/font/local';
 
-export const display = Cormorant_Garamond({
-  weight: ['400', '500', '600', '700'],
-  subsets: ['latin'],
+// Font ikut terpasang lewat npm, jadi build tidak bergantung pada server Google Fonts
+export const display = localFont({
+  src: [
+    {
+      path: '../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2',
+      weight: '300 700',
+      style: 'normal',
+    },
+    {
+      path: '../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2',
+      weight: '300 700',
+      style: 'italic',
+    },
+  ],
   variable: '--font-display',
+  adjustFontFallback: 'Times New Roman',
 });
 
-export const sans = Jost({
-  weight: ['300', '400', '500', '600'],
-  subsets: ['latin'],
+export const sans = localFont({
+  src: '../../node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2',
+  weight: '100 900',
   variable: '--font-sans',
 });

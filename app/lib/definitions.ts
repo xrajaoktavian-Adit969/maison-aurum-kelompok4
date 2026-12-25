@@ -42,6 +42,7 @@ export type Review = {
   user_name: string;
   product_name?: string;
   product_slug?: string;
+  product_accent?: string;
 };
 
 export type Order = {

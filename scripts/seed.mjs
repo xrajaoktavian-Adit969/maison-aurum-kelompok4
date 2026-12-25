@@ -2,6 +2,7 @@
 // Jalankan: npm run seed
 import pg from 'pg';
 import bcrypt from 'bcryptjs';
+import crypto from 'node:crypto';
 
 const url = process.env.POSTGRES_URL ?? process.env.DATABASE_URL;
 if (!url) {
@@ -13,7 +14,9 @@ const pool = new pg.Pool({ connectionString: url });
 
 const adminName = process.env.SEED_ADMIN_NAME || 'Admin Maison Aurum';
 const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@parfum.id').toLowerCase();
-const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'Admin12345';
+// Kosong = password acak, ditampilkan sekali saat akun admin pertama dibuat
+const chosenPassword = process.env.SEED_ADMIN_PASSWORD || '';
+const adminPassword = chosenPassword || crypto.randomBytes(9).toString('base64url');
 
 // [slug, nama, kategori, ukuran ml, harga, stok, warna, unggulan, top, heart, base, deskripsi]
 const products = [
@@ -123,10 +126,11 @@ async function main() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (product_id, user_id))`);
 
-  // Admin (role admin) — password di-hash
-  await pool.query(
+  // Admin (role admin) — password di-hash. Akun yang sudah ada tidak diubah password-nya;
+  // untuk menggantinya pakai: npm run ganti-password
+  const admin = await pool.query(
     `INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, 'admin')
-     ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, password = EXCLUDED.password, role = 'admin'`,
+     ON CONFLICT (email) DO NOTHING`,
     [adminName, adminEmail, await bcrypt.hash(adminPassword, 10)],
   );
 
@@ -177,7 +181,9 @@ async function main() {
   }
 
   console.log('\nSeed selesai.');
-  console.log(`Admin     : ${adminEmail} / ${adminPassword}`);
+  if (!admin.rowCount) console.log(`Admin     : ${adminEmail} (sudah ada, password tidak diubah)`);
+  else if (chosenPassword) console.log(`Admin     : ${adminEmail} (password dari SEED_ADMIN_PASSWORD)`);
+  else console.log(`Admin     : ${adminEmail} / ${adminPassword}  <- catat, hanya tampil sekali`);
   console.log('Pelanggan : customer@parfum.id / Customer123');
 }
 
