@@ -4,6 +4,7 @@ import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { AuthError } from 'next-auth';
 import { signIn } from '@/auth';
+import { LOGIN_WINDOW_MINUTES, TooManyAttempts } from '@/app/lib/login-limit';
 import { pool } from '@/app/lib/db';
 
 // ---------- Login & Daftar ----------
@@ -13,6 +14,9 @@ export async function authenticate(prevState: string | undefined, formData: Form
     formData.set('redirectTo', '/');
     await signIn('credentials', formData);
   } catch (error) {
+    if (error instanceof TooManyAttempts) {
+      return `Terlalu banyak percobaan. Coba lagi dalam ${LOGIN_WINDOW_MINUTES} menit.`;
+    }
     if (error instanceof AuthError) {
       return error.type === 'CredentialsSignin' ? 'Email atau kata sandi salah.' : 'Terjadi kesalahan. Coba lagi.';
     }
