@@ -67,7 +67,7 @@ const CheckoutSchema = z.object({
   shipping_name: z.string().trim().min(2, 'Nama penerima wajib diisi.').max(80),
   shipping_phone: z.string().trim().regex(/^[0-9+\-\s]{8,16}$/, 'Nomor telepon tidak valid.'),
   shipping_address: z.string().trim().min(10, 'Alamat minimal 10 karakter.').max(300),
-  payment_method: z.enum(PAYMENT_METHODS, { errorMap: () => ({ message: 'Pilih metode pembayaran.' }) }),
+  payment_method: z.enum(PAYMENT_METHODS, { error: 'Pilih metode pembayaran.' }),
 });
 
 export async function checkout(prevState: string | undefined, formData: FormData) {

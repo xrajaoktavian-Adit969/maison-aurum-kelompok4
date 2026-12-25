@@ -1,10 +1,14 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { SITE } from '@/app/lib/site';
 import { AdminNav } from '@/app/ui/admin/nav';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
+  // Lapis kedua setelah middleware
+  if (session?.user?.role !== 'admin') redirect('/login');
+
   return (
     <div className="admin-light min-h-screen md:grid md:grid-cols-[250px_1fr]">
       <aside className="border-b border-[#eadcbc] bg-[#fffaf0]/80 p-5 backdrop-blur md:min-h-screen md:border-b-0 md:border-r md:p-6">
