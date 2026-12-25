@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { display, sans } from '@/app/ui/fonts';
 import { SITE } from '@/app/lib/site';
+import { MOTION_SCRIPT } from '@/app/ui/motion';
 
 // Alamat website untuk gambar preview saat link dibagikan. Diisi otomatis oleh Vercel.
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
@@ -16,7 +17,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${display.variable} ${sans.variable}`}>
+    <html lang="id" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

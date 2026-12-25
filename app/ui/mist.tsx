@@ -2,6 +2,7 @@
 
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { glow, type RGB } from '@/app/ui/color';
+import { isStill } from '@/app/ui/motion';
 
 const VERT = 'attribute vec2 v;void main(){gl_Position=vec4(v,0.,1.);}';
 
@@ -80,7 +81,7 @@ export function Mist({ accent, className = '', ref }: { accent: string; classNam
       return;
     }
     const s = state.current;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = isStill();
 
     const compile = (type: number, src: string) => {
       const sh = gl.createShader(type)!;
@@ -111,7 +112,7 @@ export function Mist({ accent, className = '', ref }: { accent: string; classNam
       gl.uniform2f(loc.r, canvas.width, canvas.height);
       gl.uniform2f(loc.o, s.origin[0], s.origin[1]);
       gl.uniform2f(loc.m, s.pointer[0], s.pointer[1]);
-      gl.uniform1f(loc.t, still ? 12 : t % 3600);
+      gl.uniform1f(loc.t, still ? 12 : (t * 2.4) % 3600);
       gl.uniform1f(loc.k, still ? 1 : Math.min(1, (t - s.changedAt) / 1.7));
       gl.uniform1f(loc.s, still ? 10 : t - s.sprayedAt);
       gl.uniform3fv(loc.a, s.from);

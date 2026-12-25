@@ -29,7 +29,7 @@ export function ScentVisual({ accent, size, name, className = '' }: { accent: st
           ref={bottle}
           accent={accent}
           size={size}
-          className="min-h-0 w-auto flex-1 transition-transform duration-500 ease-out group-hover:-translate-y-1 group-active:translate-y-0"
+          className="min-h-0 w-auto flex-1 animate-float"
         />
         <span className="text-sm text-cream/80 underline-offset-4 group-hover:underline">Klik untuk menyemprot</span>
       </button>
