@@ -24,7 +24,7 @@ export function MobileMenu({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <details ref={ref} className="group relative lg:hidden">
+    <details ref={ref} className="group relative xl:hidden">
       <summary
         aria-label="Menu"
         className="flex cursor-pointer list-none items-center text-gold-300 [&::-webkit-details-marker]:hidden"
@@ -32,7 +32,7 @@ export function MobileMenu({ children }: { children: React.ReactNode }) {
         <Bars3Icon className="h-7 w-7" />
       </summary>
       <div
-        className="absolute right-0 top-10 w-56 border border-gold-600/30 bg-ink-800 p-5 shadow-2xl"
+        className="absolute -right-1 top-12 w-56 border border-gold-600/30 bg-ink-800 p-5 shadow-2xl"
         onClick={(e) => {
           if ((e.target as HTMLElement).closest('a')) ref.current?.removeAttribute('open');
         }}

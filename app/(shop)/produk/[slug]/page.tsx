@@ -57,7 +57,7 @@ export default async function ProductDetailPage(props: Props) {
             <ProductVisual accent={product.accent} imageUrl={product.image_url} size={product.size_ml} name={product.name} />
           </div>
         ) : (
-          <ScentVisual accent={product.accent} size={product.size_ml} name={product.name} className="aspect-square lg:sticky lg:top-24 lg:aspect-auto lg:h-[min(calc(100svh-8rem),46rem)]" />
+          <ScentVisual accent={product.accent} size={product.size_ml} name={product.name} className="aspect-square lg:sticky lg:top-28 lg:aspect-auto lg:h-[min(calc(100svh-8rem),46rem)]" />
         )}
 
         {/* Info */}

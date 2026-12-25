@@ -3,7 +3,9 @@ import { HeartIcon, ShoppingBagIcon } from '@heroicons/react/24/outline';
 import { auth } from '@/auth';
 import { fetchActiveOrders, fetchCartCount, fetchPendingOrderCount, fetchWishlistCount } from '@/app/lib/data';
 import { SITE } from '@/app/lib/site';
+import { LiquidBar } from '@/app/ui/liquid-bar';
 import { MobileMenu } from '@/app/ui/mobile-menu';
+import { NavLinks } from '@/app/ui/nav-links';
 
 const links = [
   { href: '/', label: 'Beranda' },
@@ -34,111 +36,99 @@ export async function Navbar() {
     : [0, 0, 0, 0];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gold-600/25 bg-ink/85 backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 md:px-8">
-        <Link href="/" className="flex flex-col leading-none">
-          <span className="gold-text whitespace-nowrap font-display text-lg font-semibold uppercase tracking-[0.15em] sm:text-2xl sm:tracking-[0.25em]">{SITE.name}</span>
-          <span className="mt-1 whitespace-nowrap text-[8px] uppercase tracking-[0.25em] text-cream/40 sm:text-[9px] sm:tracking-[0.4em]">{SITE.tagline}</span>
+    <LiquidBar>
+      <Link href="/" className="-mt-1.5 flex flex-col leading-none">
+        <span className="gold-text whitespace-nowrap font-display text-base font-semibold uppercase tracking-[0.1em] sm:text-2xl sm:tracking-[0.25em]">{SITE.name}</span>
+        <span className="mt-1.5 whitespace-nowrap text-[7px] uppercase tracking-[0.16em] text-cream/90 sm:text-[9px] sm:tracking-[0.4em]">{SITE.tagline}</span>
+      </Link>
+
+      <NavLinks />
+
+      <div className="flex items-center gap-4 sm:gap-5">
+        <Link href="/wishlist" aria-label="Wishlist" className="relative text-cream transition hover:text-gold-200">
+          <HeartIcon className="h-6 w-6" />
+          <Badge n={wish} />
+        </Link>
+        <Link href="/keranjang" aria-label="Keranjang" className="relative text-cream transition hover:text-gold-200">
+          <ShoppingBagIcon className="h-6 w-6" />
+          <Badge n={cart} />
         </Link>
 
-        <nav className="hidden items-center gap-9 lg:flex">
-          {links.map((l) => (
-            <Link
-              key={l.label}
-              href={l.href}
-              className="relative text-xs uppercase tracking-[0.25em] text-cream/75 transition hover:text-gold-300 after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-gold-400 after:transition-all hover:after:w-full"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="hidden items-center gap-4 border-l border-cream/30 pl-5 xl:flex">
+          {user ? (
+            <>
+              {user.role === 'admin' && (
+                <>
+                  <Link href="/admin" className="text-[11px] uppercase tracking-[0.2em] text-gold-200 hover:text-cream">
+                    Admin
+                  </Link>
+                  <Link href="/admin/pesanan" className="relative pr-4 text-[11px] uppercase tracking-[0.2em] text-gold-200 hover:text-cream">
+                    Transaksi
+                    <Badge n={pending} />
+                  </Link>
+                </>
+              )}
+              <Link href="/pesanan" className="relative pr-4 text-[11px] uppercase tracking-[0.2em] text-cream hover:text-gold-200">
+                Pesanan
+                <Badge n={active} />
+              </Link>
+              <a href="/logout" className="tube-cta">
+                Keluar
+              </a>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className="text-[11px] uppercase tracking-[0.2em] text-cream hover:text-gold-200">
+                Masuk
+              </Link>
+              <Link href="/register" className="tube-cta">
+                Daftar
+              </Link>
+            </>
+          )}
+        </div>
 
-        <div className="flex items-center gap-5">
-          <Link href="/wishlist" aria-label="Wishlist" className="relative text-cream/80 transition hover:text-gold-300">
-            <HeartIcon className="h-6 w-6" />
-            <Badge n={wish} />
-          </Link>
-          <Link href="/keranjang" aria-label="Keranjang" className="relative text-cream/80 transition hover:text-gold-300">
-            <ShoppingBagIcon className="h-6 w-6" />
-            <Badge n={cart} />
-          </Link>
-
-          <div className="hidden items-center gap-4 border-l border-gold-600/30 pl-5 lg:flex">
+        {/* Menu HP */}
+        <MobileMenu>
+          <div className="flex flex-col gap-4 text-xs uppercase tracking-[0.2em]">
+            {links.map((l) => (
+              <Link key={l.label} href={l.href} className="text-cream/80 hover:text-gold-300">
+                {l.label}
+              </Link>
+            ))}
+            <div className="h-px bg-gold-600/30" />
             {user ? (
               <>
                 {user.role === 'admin' && (
                   <>
-                    <Link href="/admin" className="text-[11px] uppercase tracking-[0.2em] text-gold-400 hover:text-gold-200">
-                      Admin
+                    <Link href="/admin" className="text-gold-400">
+                      Panel Admin
                     </Link>
-                    <Link href="/admin/pesanan" className="relative pr-4 text-[11px] uppercase tracking-[0.2em] text-gold-400 hover:text-gold-200">
-                      Transaksi
-                      <Badge n={pending} />
+                    <Link href="/admin/pesanan" className="text-gold-400">
+                      Transaksi {pending > 0 && `(${pending} baru)`}
                     </Link>
                   </>
                 )}
-                <Link href="/pesanan" className="relative pr-4 text-[11px] uppercase tracking-[0.2em] text-cream/75 hover:text-gold-300">
-                  Pesanan
-                  <Badge n={active} />
+                <Link href="/pesanan" className="text-cream/80">
+                  Pesanan Saya {active > 0 && `(${active})`}
                 </Link>
-                <a href="/logout" className="btn-outline btn-sm">
+                <a href="/logout" className="text-gold-300">
                   Keluar
                 </a>
               </>
             ) : (
               <>
-                <Link href="/login" className="text-[11px] uppercase tracking-[0.2em] text-cream/75 hover:text-gold-300">
+                <Link href="/login" className="text-cream/80">
                   Masuk
                 </Link>
-                <Link href="/register" className="btn-gold btn-sm">
+                <Link href="/register" className="text-gold-300">
                   Daftar
                 </Link>
               </>
             )}
           </div>
-
-          {/* Menu HP */}
-          <MobileMenu>
-            <div className="flex flex-col gap-4 text-xs uppercase tracking-[0.2em]">
-              {links.map((l) => (
-                <Link key={l.label} href={l.href} className="text-cream/80 hover:text-gold-300">
-                  {l.label}
-                </Link>
-              ))}
-              <div className="h-px bg-gold-600/30" />
-              {user ? (
-                <>
-                  {user.role === 'admin' && (
-                    <>
-                      <Link href="/admin" className="text-gold-400">
-                        Panel Admin
-                      </Link>
-                      <Link href="/admin/pesanan" className="text-gold-400">
-                        Transaksi {pending > 0 && `(${pending} baru)`}
-                      </Link>
-                    </>
-                  )}
-                  <Link href="/pesanan" className="text-cream/80">
-                    Pesanan Saya {active > 0 && `(${active})`}
-                  </Link>
-                  <a href="/logout" className="text-gold-300">
-                    Keluar
-                  </a>
-                </>
-              ) : (
-                <>
-                  <Link href="/login" className="text-cream/80">
-                    Masuk
-                  </Link>
-                  <Link href="/register" className="text-gold-300">
-                    Daftar
-                  </Link>
-                </>
-              )}
-            </div>
-          </MobileMenu>
-        </div>
+        </MobileMenu>
       </div>
-    </header>
+    </LiquidBar>
   );
 }

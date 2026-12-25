@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { GOLD, setAroma } from '@/app/ui/aroma';
 import { LiveBottle, type LiveBottleHandle } from '@/app/ui/live-bottle';
 import { Mist, type MistHandle } from '@/app/ui/mist';
 
@@ -9,6 +10,11 @@ export function ScentVisual({ accent, size, name, className = '' }: { accent: st
   const box = useRef<HTMLDivElement>(null);
   const mist = useRef<MistHandle>(null);
   const bottle = useRef<LiveBottleHandle>(null);
+
+  useEffect(() => {
+    setAroma(accent);
+    return () => setAroma(GOLD);
+  }, [accent]);
 
   const spray = () => {
     const at = bottle.current?.press();
