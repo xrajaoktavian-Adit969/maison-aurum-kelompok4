@@ -112,7 +112,7 @@ export function LiquidBar({ children }: { children: ReactNode }) {
       g.fill();
       fill(t, 0, 0);
       const grad = g.createLinearGradient(0, H * 0.25, 0, H);
-      grad.addColorStop(0, css(color, 0.98));
+      grad.addColorStop(0, css(color, 0.8));
       grad.addColorStop(0.62, css(color, 1.02));
       grad.addColorStop(1, css(color, 0.5));
       g.fillStyle = grad;
