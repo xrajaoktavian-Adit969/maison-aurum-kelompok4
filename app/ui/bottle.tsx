@@ -62,7 +62,7 @@ export function Bottle({
         M·A
       </text>
       <line x1="84" y1="204" x2="116" y2="204" stroke="#a98543" strokeWidth="0.8" />
-      <text x="100" y="217" textAnchor="middle" fontFamily="Georgia, serif" fontSize="6.5" fill="#14120f" letterSpacing="1.6">
+      <text x="100" y="217" textAnchor="middle" fontFamily="Georgia, serif" fontSize="6.5" fill="#14120f" textLength="46" lengthAdjust="spacingAndGlyphs">
         EAU DE PARFUM
       </text>
       <text x="100" y="228" textAnchor="middle" fontFamily="Georgia, serif" fontSize="6" fill="#6b5a35">

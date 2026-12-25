@@ -19,6 +19,11 @@ body {
   color: #0a0a0a;
 }
 
+/* Angka setinggi huruf besar, supaya 1 tidak terbaca seperti huruf I */
+.font-display {
+  font-variant-numeric: lining-nums;
+}
+
 @layer components {
   .btn-gold {
     @apply inline-flex items-center justify-center gap-2 rounded-none bg-gold-500 px-7 py-3 text-xs font-medium uppercase tracking-[0.2em] text-ink transition duration-300 hover:bg-gold-300 hover:shadow-[0_0_30px_-5px_rgba(201,164,92,0.7)] disabled:cursor-not-allowed disabled:opacity-40;

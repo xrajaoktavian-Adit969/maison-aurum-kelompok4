@@ -72,7 +72,7 @@ export default async function AdminDashboard(props: { searchParams: Promise<{ ta
       </div>
 
       {/* Kartu ringkasan */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           icon={CubeIcon}
           label="Total Produk"
@@ -106,7 +106,7 @@ export default async function AdminDashboard(props: { searchParams: Promise<{ ta
       </div>
 
       {/* Grafik + status + terlaris */}
-      <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.7fr_1fr_1fr]">
         <section className="card-lux p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -176,7 +176,7 @@ export default async function AdminDashboard(props: { searchParams: Promise<{ ta
       </div>
 
       {/* Pesanan terbaru + stok menipis */}
-      <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
         <section className="card-lux p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
