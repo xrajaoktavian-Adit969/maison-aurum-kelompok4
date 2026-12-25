@@ -101,7 +101,7 @@ body {
 }
 .scent-progress {
   transform-origin: left;
-  animation: progress 7s linear both;
+  animation: progress 6s linear both;
 }
 @keyframes progress {
   from {
@@ -177,20 +177,41 @@ body {
   outline-color: #8a6420;
 }
 
+/* Jaring memudar di belakang teks kecil di bagian bawah panggung */
+.net-fade {
+  mask-image: linear-gradient(to bottom, #000 50%, rgba(0, 0, 0, 0.12) 72%);
+}
+
+/* Kartu: cahaya di belakang botol berpindah pelan */
+.scent-card::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--acc) 70%, #fff) 0%, transparent 42%);
+  opacity: 0.34;
+  animation: drift 7s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: translate(26%, 22%) scale(1.25);
+  }
+}
+
+/* Berlaku kalau perangkat meminta gerakan dikurangi dan pengunjung tidak menyalakannya sendiri */
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:not([data-motion='on']) {
     scroll-behavior: auto;
   }
-  .letter,
-  .scent-progress,
-  .puff {
+  html:not([data-motion='on']) .motion-only {
+    display: none;
+  }
+  html:not([data-motion='on']) :is(.letter, .scent-progress, .puff) {
     animation: none !important;
   }
-  .reveal,
-  .animate-fade-up,
-  .animate-float,
-  .animate-marquee,
-  .gold-text {
+  html:not([data-motion='on']) .scent-card::before {
+    animation: none;
+  }
+  html:not([data-motion='on']) :is(.reveal, .animate-fade-up, .animate-float, .animate-marquee, .animate-glow, .gold-text) {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;

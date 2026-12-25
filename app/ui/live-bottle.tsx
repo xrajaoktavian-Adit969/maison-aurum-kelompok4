@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useImperativeHandle, useRef, type Ref } from 'react';
 import { mix } from '@/app/ui/color';
+import { isStill } from '@/app/ui/motion';
 
 export type LiveBottleHandle = {
   /** Menekan tutup botol. Mengembalikan posisi lubang semprot di layar. */
@@ -32,7 +33,7 @@ export function LiveBottle({
   useImperativeHandle(ref, () => ({
     press() {
       if (!svg.current || !cap.current) return null;
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const still = isStill();
       if (!still) {
         cap.current.animate(
           [{ transform: 'translateY(0)' }, { transform: 'translateY(7px)', offset: 0.25 }, { transform: 'translateY(0)' }],
@@ -59,20 +60,27 @@ export function LiveBottle({
 
   // Pegas sederhana: permukaan cairan miring, lalu tenang sendiri
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (isStill()) return;
     let angle = 0;
     let speed = 0;
     let raf = 0;
     let lastX: number | null = null;
-    const step = () => {
+    let visible = false;
+    // Tidak pernah benar-benar diam: selalu ada ayunan kecil, seperti botol yang sedang dipegang
+    const step = (ms: number) => {
       speed = (speed - angle * 0.045) * 0.955;
       angle += speed;
-      liquid.current?.setAttribute('transform', `rotate(${angle.toFixed(2)} 100 148)`);
-      raf = Math.abs(speed) + Math.abs(angle) > 0.03 ? requestAnimationFrame(step) : 0;
+      const idle = Math.sin(ms / 900) * 2.6 + Math.sin(ms / 1430) * 1.4;
+      liquid.current?.setAttribute('transform', `rotate(${(angle + idle).toFixed(2)} 100 148)`);
+      raf = visible ? requestAnimationFrame(step) : 0;
     };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(step);
+    });
+    io.observe(svg.current!);
     const push = (force: number) => {
       speed = Math.max(-3.2, Math.min(3.2, speed + force * 0.22));
-      if (!raf) raf = requestAnimationFrame(step);
     };
     kick.current = push;
     const onMove = (e: PointerEvent) => {
@@ -86,6 +94,7 @@ export function LiveBottle({
     push(6);
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       window.removeEventListener('pointermove', onMove);
     };
   }, []);

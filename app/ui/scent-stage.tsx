@@ -7,7 +7,10 @@ import { PauseIcon, PlayIcon } from '@heroicons/react/24/solid';
 import type { Product } from '@/app/lib/definitions';
 import { formatRupiah } from '@/app/lib/utils';
 import { LiveBottle, type LiveBottleHandle } from '@/app/ui/live-bottle';
+import { Mark } from '@/app/ui/mark';
 import { Mist, type MistHandle } from '@/app/ui/mist';
+import { MotionToggle } from '@/app/ui/motion-toggle';
+import { Net } from '@/app/ui/net';
 
 export type Scent = Pick<
   Product,
@@ -77,15 +80,17 @@ export function ScentStage({ scents }: { scents: Scent[] }) {
 
   return (
     <section ref={stage} aria-label="Parfum pilihan" className="relative isolate overflow-hidden">
-      <Mist ref={mist} accent={scent.accent} className="-z-10" />
+      <Mist ref={mist} accent={scent.accent} className="-z-20" />
+      <Net className="net-fade -z-10 opacity-75 mix-blend-screen" />
 
       <div
         className="mx-auto grid max-w-7xl grid-cols-1 px-5 pt-8 md:px-8 lg:min-h-[min(calc(100svh-5rem),62rem)] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr_auto_auto] lg:px-8"
         style={{ containerType: 'inline-size' }}
       >
-        <h1 className="max-w-[16rem] font-display text-2xl leading-[1.15] text-cream lg:col-start-1 lg:row-start-1 lg:max-w-xs lg:text-3xl">
-          Aroma yang abadi, kesan yang tak terlupakan.
+        <h1 className="relative max-w-[16rem] font-display text-2xl leading-[1.15] text-cream lg:col-start-1 lg:row-start-1 lg:max-w-xs lg:text-3xl">
+          Aroma yang <Mark color="#8a6420" delay={900}>abadi</Mark>, kesan yang tak terlupakan.
         </h1>
+        <MotionToggle className="mt-4 lg:col-start-3 lg:row-start-1 lg:mt-0 lg:self-start lg:justify-self-end" />
 
         <p className="sr-only" aria-live={auto ? 'off' : 'polite'}>
           {scent.name}
@@ -113,7 +118,7 @@ export function ScentStage({ scents }: { scents: Scent[] }) {
               ref={bottle}
               accent={scent.accent}
               size={scent.size_ml}
-              className="h-[320px] w-auto transition-transform duration-500 ease-out group-hover:-translate-y-1 group-active:translate-y-0 lg:h-[min(62svh,600px)]"
+              className="h-[320px] w-auto animate-float lg:h-[min(62svh,600px)]"
             />
           )}
           <span className="mt-1 text-sm text-cream/80 underline-offset-4 group-hover:underline">Semprot untuk ganti aroma</span>
@@ -179,7 +184,7 @@ export function ScentStage({ scents }: { scents: Scent[] }) {
               type="button"
               onClick={() => setAuto((v) => !v)}
               aria-label={auto ? 'Hentikan pergantian otomatis' : 'Putar parfum otomatis'}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cream/30 text-cream transition hover:bg-cream/10 motion-reduce:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cream/30 text-cream transition hover:bg-cream/10 motion-only"
             >
               {auto ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="h-4 w-4" />}
             </button>

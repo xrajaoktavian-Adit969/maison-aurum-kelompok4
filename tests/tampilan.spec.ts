@@ -81,3 +81,23 @@ test('halaman toko pas di tablet dan laptop kecil', async ({ page }) => {
     expect(kanan, `nama parfum di lebar ${width}`).toBeLessThanOrEqual(width);
   }
 });
+
+test('jaring, coretan judul, dan animasi Lottie muncul', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  await expect(page.locator('.vanta-canvas')).toHaveCount(1);
+  await expect(page.locator('h1 .rough-annotation path').first()).toBeAttached();
+  await page.getByRole('heading', { name: 'Belanja tanpa ribet' }).scrollIntoViewIfNeeded();
+  for (const nama of ['antar', 'bayar', 'batal']) await expect(page.locator(`[data-lottie=${nama}] svg`)).toBeVisible();
+});
+
+test('animasi bisa dinyalakan walaupun dimatikan di perangkat', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Nyalakan animasi' }).click();
+  await expect(page.getByRole('button', { name: 'Matikan animasi' })).toBeVisible();
+  await expect(page.locator('.vanta-canvas')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Matikan animasi' }).click();
+  await expect(page.getByRole('button', { name: 'Nyalakan animasi' })).toBeVisible();
+  await expect(page.locator('.vanta-canvas')).toHaveCount(0);
+});
