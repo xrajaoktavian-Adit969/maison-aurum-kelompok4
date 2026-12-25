@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { Bars3Icon, HeartIcon, ShoppingBagIcon } from '@heroicons/react/24/outline';
+import { HeartIcon, ShoppingBagIcon } from '@heroicons/react/24/outline';
 import { auth } from '@/auth';
 import { fetchActiveOrders, fetchCartCount, fetchPendingOrderCount, fetchWishlistCount } from '@/app/lib/data';
 import { SITE } from '@/app/lib/site';
+import { MobileMenu } from '@/app/ui/mobile-menu';
 
 const links = [
   { href: '/', label: 'Beranda' },
@@ -36,8 +37,8 @@ export async function Navbar() {
     <header className="sticky top-0 z-50 border-b border-gold-600/25 bg-ink/85 backdrop-blur-md">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 md:px-8">
         <Link href="/" className="flex flex-col leading-none">
-          <span className="gold-text font-display text-2xl font-semibold uppercase tracking-[0.25em]">{SITE.name}</span>
-          <span className="mt-1 text-[9px] uppercase tracking-[0.4em] text-cream/40">{SITE.tagline}</span>
+          <span className="gold-text whitespace-nowrap font-display text-lg font-semibold uppercase tracking-[0.15em] sm:text-2xl sm:tracking-[0.25em]">{SITE.name}</span>
+          <span className="mt-1 whitespace-nowrap text-[8px] uppercase tracking-[0.25em] text-cream/40 sm:text-[9px] sm:tracking-[0.4em]">{SITE.tagline}</span>
         </Link>
 
         <nav className="hidden items-center gap-9 md:flex">
@@ -97,50 +98,45 @@ export async function Navbar() {
           </div>
 
           {/* Menu HP */}
-          <details className="group relative md:hidden">
-            <summary className="flex cursor-pointer list-none items-center text-gold-300 [&::-webkit-details-marker]:hidden">
-              <Bars3Icon className="h-7 w-7" />
-            </summary>
-            <div className="absolute right-0 top-10 w-56 border border-gold-600/30 bg-ink-800 p-5 shadow-2xl">
-              <div className="flex flex-col gap-4 text-xs uppercase tracking-[0.2em]">
-                {links.map((l) => (
-                  <Link key={l.label} href={l.href} className="text-cream/80 hover:text-gold-300">
-                    {l.label}
+          <MobileMenu>
+            <div className="flex flex-col gap-4 text-xs uppercase tracking-[0.2em]">
+              {links.map((l) => (
+                <Link key={l.label} href={l.href} className="text-cream/80 hover:text-gold-300">
+                  {l.label}
+                </Link>
+              ))}
+              <div className="h-px bg-gold-600/30" />
+              {user ? (
+                <>
+                  {user.role === 'admin' && (
+                    <>
+                      <Link href="/admin" className="text-gold-400">
+                        Panel Admin
+                      </Link>
+                      <Link href="/admin/pesanan" className="text-gold-400">
+                        Transaksi {pending > 0 && `(${pending} baru)`}
+                      </Link>
+                    </>
+                  )}
+                  <Link href="/pesanan" className="text-cream/80">
+                    Pesanan Saya {active > 0 && `(${active})`}
                   </Link>
-                ))}
-                <div className="h-px bg-gold-600/30" />
-                {user ? (
-                  <>
-                    {user.role === 'admin' && (
-                      <>
-                        <Link href="/admin" className="text-gold-400">
-                          Panel Admin
-                        </Link>
-                        <Link href="/admin/pesanan" className="text-gold-400">
-                          Transaksi {pending > 0 && `(${pending} baru)`}
-                        </Link>
-                      </>
-                    )}
-                    <Link href="/pesanan" className="text-cream/80">
-                      Pesanan Saya {active > 0 && `(${active})`}
-                    </Link>
-                    <a href="/logout" className="text-gold-300">
-                      Keluar
-                    </a>
-                  </>
-                ) : (
-                  <>
-                    <Link href="/login" className="text-cream/80">
-                      Masuk
-                    </Link>
-                    <Link href="/register" className="text-gold-300">
-                      Daftar
-                    </Link>
-                  </>
-                )}
-              </div>
+                  <a href="/logout" className="text-gold-300">
+                    Keluar
+                  </a>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" className="text-cream/80">
+                    Masuk
+                  </Link>
+                  <Link href="/register" className="text-gold-300">
+                    Daftar
+                  </Link>
+                </>
+              )}
             </div>
-          </details>
+          </MobileMenu>
         </div>
       </div>
     </header>

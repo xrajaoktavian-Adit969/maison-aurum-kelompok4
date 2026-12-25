@@ -5,6 +5,7 @@ import { auth } from '@/auth';
 import { cancelMyOrder } from '@/app/lib/actions';
 import { fetchOrder } from '@/app/lib/data';
 import { formatDate, formatRupiah } from '@/app/lib/utils';
+import { ScrollTop } from '@/app/ui/scroll-top';
 import { StatusBadge } from '@/app/ui/status-badge';
 
 export const metadata: Metadata = { title: 'Detail Pesanan' };
@@ -22,6 +23,7 @@ export default async function OrderDetailPage(props: {
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-16 md:px-8">
+      {baru && <ScrollTop />}
       {baru && (
         <div className="mb-10 border border-gold-500/50 bg-gold-500/10 p-6 text-center">
           <p className="font-display text-3xl text-gold-300">Terima kasih atas pesanan Anda ✦</p>

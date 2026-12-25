@@ -2,7 +2,12 @@ export const formatRupiah = (amount: number) =>
   'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(amount);
 
 export const formatDate = (date: string | Date) =>
-  new Date(date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  new Date(date).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta', // server Vercel memakai UTC
+  });
 
 export const slugify = (text: string) =>
   text
