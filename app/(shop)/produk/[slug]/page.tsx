@@ -16,7 +16,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { slug } = await props.params;
   const p = await fetchProductBySlug(slug);
-  return { title: p ? p.name : 'Parfum tidak ditemukan' };
+  if (!p) return { title: 'Parfum tidak ditemukan' };
+  return { title: p.name, description: p.description || undefined };
 }
 
 export default async function ProductDetailPage(props: Props) {
