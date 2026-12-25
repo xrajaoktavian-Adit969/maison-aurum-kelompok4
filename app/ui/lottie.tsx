@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react';
 import type { AnimationItem } from 'lottie-web';
-import { isStill } from '@/app/ui/motion';
 
 const FILES = {
   antar: () => import('@/app/lottie/antar.json'),
@@ -16,7 +15,6 @@ export function Lottie({ name, className = '' }: { name: keyof typeof FILES; cla
 
   useEffect(() => {
     const el = ref.current!;
-    const still = isStill();
     let anim: AnimationItem | undefined;
     let gone = false;
     let loading = false;
@@ -29,18 +27,17 @@ export function Lottie({ name, className = '' }: { name: keyof typeof FILES; cla
         container: el,
         renderer: 'svg',
         loop: true,
-        autoplay: !still,
+        autoplay: true,
         // Disalin, karena lottie mengubah data yang diterimanya
         animationData: structuredClone(data.default),
       });
       anim.setSpeed(0.6);
-      if (still) anim.goToAndStop(60, true);
     };
 
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting && !loading) load();
-        if (anim && !still) {
+        if (anim) {
           if (e.isIntersecting) anim.play();
           else anim.pause();
         }

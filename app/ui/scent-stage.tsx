@@ -3,13 +3,11 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import clsx from 'clsx';
-import { PauseIcon, PlayIcon } from '@heroicons/react/24/solid';
 import type { Product } from '@/app/lib/definitions';
 import { formatRupiah } from '@/app/lib/utils';
 import { LiveBottle, type LiveBottleHandle } from '@/app/ui/live-bottle';
 import { Mark } from '@/app/ui/mark';
 import { Mist, type MistHandle } from '@/app/ui/mist';
-import { MotionToggle } from '@/app/ui/motion-toggle';
 import { Net } from '@/app/ui/net';
 
 export type Scent = Pick<
@@ -32,12 +30,14 @@ function Word({ text, className }: { text: string; className?: string }) {
 // Panggung beranda: setiap parfum mewarnai seluruh layar. Menyemprot botol memunculkan parfum berikutnya.
 export function ScentStage({ scents }: { scents: Scent[] }) {
   const [index, setIndex] = useState(0);
-  const [auto, setAuto] = useState(true);
+  const [down, setDown] = useState(false);
+  const [said, setSaid] = useState('');
   const [away, setAway] = useState(false);
   const stage = useRef<HTMLElement>(null);
   const mist = useRef<MistHandle>(null);
   const bottle = useRef<LiveBottleHandle>(null);
   const tabs = useRef<HTMLDivElement>(null);
+  const jet = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const scent = scents[index];
@@ -45,20 +45,51 @@ export function ScentStage({ scents }: { scents: Scent[] }) {
   const half = Math.ceil(words.length / 2);
   const [left, right] = [words.slice(0, half).join(' '), words.slice(half).join(' ')];
 
-  const show = useCallback((next: number) => {
-    const at = bottle.current?.press();
+  // press=false kalau pengunjung sudah menekan tutupnya sendiri
+  const show = useCallback((next: number, press = true) => {
+    const at = press ? bottle.current?.press() : bottle.current?.emit();
     const box = stage.current?.getBoundingClientRect();
     if (at && box) mist.current?.spray((at.x - box.left) / box.width, (at.y - box.top) / box.height);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setIndex(next), 140); // warna menyusul setelah semburan keluar
   }, []);
 
-  const choose = (next: number) => {
-    setAuto(false);
-    show(next);
+  const choose = (next: number, press = true) => {
+    setSaid(scents[next].name);
+    show(next, press);
   };
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const next = (index + 1) % scents.length;
+
+  // Selama tombol ditekan: tutup botol turun dan semprotan terus keluar. Dilepas: aromanya berganti.
+  const hold = () => {
+    if (jet.current) return;
+    setDown(true);
+    navigator.vibrate?.(18);
+    bottle.current?.hold(true);
+    const emit = () => {
+      const at = bottle.current?.emit();
+      const box = stage.current?.getBoundingClientRect();
+      if (at && box) mist.current?.hold(true, (at.x - box.left) / box.width, (at.y - box.top) / box.height);
+    };
+    emit();
+    jet.current = setInterval(emit, 170);
+  };
+  const release = useCallback(() => {
+    clearInterval(jet.current);
+    jet.current = undefined;
+    setDown(false);
+    bottle.current?.hold(false);
+    mist.current?.hold(false);
+  }, []);
+
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      clearInterval(jet.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setAway(e.intersectionRatio < 0.4), { threshold: [0, 0.4, 1] });
@@ -88,12 +119,11 @@ export function ScentStage({ scents }: { scents: Scent[] }) {
         style={{ containerType: 'inline-size' }}
       >
         <h1 className="relative max-w-[16rem] font-display text-2xl leading-[1.15] text-cream lg:col-start-1 lg:row-start-1 lg:max-w-xs lg:text-3xl">
-          Aroma yang <Mark color="#8a6420" delay={900}>abadi</Mark>, kesan yang tak terlupakan.
+          Aroma yang <Mark color="#8a6420" delay={900}>abadi,</Mark> kesan yang tak terlupakan.
         </h1>
-        <MotionToggle className="mt-4 lg:col-start-3 lg:row-start-1 lg:mt-0 lg:self-start lg:justify-self-end" />
 
-        <p className="sr-only" aria-live={auto ? 'off' : 'polite'}>
-          {scent.name}
+        <p className="sr-only" aria-live="polite">
+          {said && `Sekarang menampilkan ${said}`}
         </p>
         <div
           key={`${scent.slug}-kiri`}
@@ -106,22 +136,37 @@ export function ScentStage({ scents }: { scents: Scent[] }) {
 
         <button
           type="button"
-          onClick={() => choose((index + 1) % scents.length)}
-          aria-label={`Semprot ${scent.name} dan tampilkan parfum berikutnya`}
-          className="group relative mx-auto -mt-4 flex cursor-pointer flex-col items-center lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:self-center"
+          onPointerDown={(e) => e.button === 0 && hold()}
+          onPointerUp={release}
+          onPointerLeave={release}
+          onPointerCancel={release}
+          onContextMenu={(e) => e.preventDefault()}
+          onClick={(e) => choose(next, e.detail === 0)}
+          aria-label={`Semprot, ganti ke ${scents[next].name}`}
+          className={clsx(
+            'pump-wrap relative mx-auto -mt-4 flex cursor-pointer touch-manipulation select-none flex-col items-center lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:self-center',
+            down && 'is-down',
+          )}
         >
           {scent.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={scent.image_url} alt="" className="h-[320px] w-auto object-contain lg:h-[min(62svh,600px)]" />
+            <img src={scent.image_url} alt="" draggable={false} className="h-[300px] w-auto object-contain lg:h-[min(52svh,560px)]" />
           ) : (
-            <LiveBottle
-              ref={bottle}
-              accent={scent.accent}
-              size={scent.size_ml}
-              className="h-[320px] w-auto animate-float lg:h-[min(62svh,600px)]"
-            />
+            <LiveBottle ref={bottle} accent={scent.accent} size={scent.size_ml} className="h-[300px] w-auto animate-float lg:h-[min(52svh,560px)]" />
           )}
-          <span className="mt-1 text-sm text-cream/80 underline-offset-4 group-hover:underline">Semprot untuk ganti aroma</span>
+          <span className="relative mt-3 block">
+            <span className="pump-ring" />
+            <span className="pump">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 9h7v11a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 9 20zM10.5 9V5.5h4V9M10.5 3h4M7 3.5 5 2.5M7 5.8H4.5M7 8 5 9" />
+              </svg>
+              Semprot
+            </span>
+          </span>
+          <span className="mt-5 flex items-center gap-2 text-sm text-cream/85">
+            <span className="h-3 w-3 rounded-full border border-cream/60" style={{ background: scents[next].accent }} />
+            Berikutnya {scents[next].name}
+          </span>
         </button>
 
         <div
@@ -169,10 +214,9 @@ export function ScentStage({ scents }: { scents: Scent[] }) {
                   <span className="block h-[3px] overflow-hidden bg-cream/20">
                     {i === index && (
                       <span
-                        key={auto ? 'jalan' : 'diam'}
-                        className={clsx('block h-full bg-cream', auto && 'scent-progress')}
-                        style={{ animationPlayState: away ? 'paused' : 'running' }}
-                        onAnimationEnd={() => show((index + 1) % scents.length)}
+                        className="scent-progress block h-full bg-cream"
+                        style={{ animationPlayState: away || down ? 'paused' : 'running' }}
+                        onAnimationEnd={() => show(next)}
                       />
                     )}
                   </span>
@@ -180,14 +224,6 @@ export function ScentStage({ scents }: { scents: Scent[] }) {
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={() => setAuto((v) => !v)}
-              aria-label={auto ? 'Hentikan pergantian otomatis' : 'Putar parfum otomatis'}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cream/30 text-cream transition hover:bg-cream/10 motion-only"
-            >
-              {auto ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="h-4 w-4" />}
-            </button>
           </div>
         )}
       </div>

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { isStill } from '@/app/ui/motion';
 
 const LAYERS = [
   { name: 'Nada atas', desc: 'Kesan pertama: citrus, rempah segar, dan buah.', color: '#e8c95a', f: (h: number) => Math.exp(-h / 0.45) },
@@ -55,7 +54,6 @@ export function ScentTimeline() {
         if (!e.isIntersecting) return;
         io.disconnect();
         const goal = at(1);
-        if (isStill()) return setX(goal);
         const start = performance.now();
         const step = (t: number) => {
           if (touched.current) return;

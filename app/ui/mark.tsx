@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { annotate } from 'rough-notation';
-import { isStill } from '@/app/ui/motion';
 
 type Kind = 'highlight' | 'underline' | 'circle';
 
@@ -13,11 +12,10 @@ export function Mark({ children, type = 'highlight', color, delay = 250 }: { chi
 
   useEffect(() => {
     const el = ref.current!;
-    const still = isStill();
     const note = annotate(el, {
       type,
       color,
-      animate: !still,
+      animate: true,
       animationDuration: 1100,
       multiline: true,
       iterations: 2,
@@ -30,7 +28,7 @@ export function Mark({ children, type = 'highlight', color, delay = 250 }: { chi
         if (!e.isIntersecting) return;
         io.disconnect();
         // Font harus siap dulu, kalau tidak coretannya meleset
-        document.fonts.ready.then(() => (timer = setTimeout(() => note.show(), still ? 0 : delay)));
+        document.fonts.ready.then(() => (timer = setTimeout(() => note.show(), delay)));
       },
       { threshold: 1, rootMargin: '0px 0px -12% 0px' },
     );
