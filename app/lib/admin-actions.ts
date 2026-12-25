@@ -15,7 +15,7 @@ async function requireAdmin() {
 
 const ProductSchema = z.object({
   name: z.string().trim().min(2, 'Nama parfum minimal 2 huruf.').max(80),
-  category: z.enum(['pria', 'wanita', 'unisex'], { errorMap: () => ({ message: 'Pilih kategori.' }) }),
+  category: z.enum(['pria', 'wanita', 'unisex'], { error: 'Pilih kategori.' }),
   size_ml: z.coerce.number().int().min(1, 'Ukuran harus lebih dari 0 ml.').max(1000),
   price: z.coerce.number().int().min(0, 'Harga tidak boleh negatif.').max(100_000_000),
   stock: z.coerce.number().int().min(0, 'Stok tidak boleh negatif.').max(100_000),
