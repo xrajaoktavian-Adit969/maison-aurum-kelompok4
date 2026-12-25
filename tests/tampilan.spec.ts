@@ -36,3 +36,48 @@ test('menu HP menutup setelah link diklik', async ({ page }) => {
   await expect(page).toHaveURL('/produk');
   await expect(page.locator('details')).not.toHaveAttribute('open');
 });
+
+test.describe('panggung aroma di beranda', () => {
+  test.use({ viewport: { width: 1366, height: 768 } });
+
+  test('menyemprot botol mengganti parfum, tombol nama memilih langsung', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/');
+    const stage = page.getByRole('region', { name: 'Parfum pilihan' });
+    const terpilih = stage.locator('button[aria-pressed=true]');
+    await terpilih.waitFor();
+    const awal = await terpilih.innerText();
+
+    await stage.getByRole('button', { name: /^Semprot/ }).click();
+    await expect(terpilih).not.toHaveText(awal);
+
+    await stage.getByRole('button', { name: awal, exact: true }).click();
+    await expect(terpilih).toHaveText(awal);
+    await expect(stage.getByRole('button', { name: 'Putar parfum otomatis' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('tidak bergerak sendiri kalau animasi dimatikan di perangkat', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const terpilih = page.locator('button[aria-pressed=true]');
+    const awal = await terpilih.innerText();
+    await page.waitForTimeout(8_500);
+    await expect(terpilih).toHaveText(awal);
+  });
+});
+
+test('halaman toko pas di tablet dan laptop kecil', async ({ page }) => {
+  for (const width of [768, 820, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const alamat of ['/', '/produk']) await tidakMelebar(page, alamat);
+    // Nama parfum terpanjang tidak boleh keluar layar
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Midnight Vetiver', exact: true }).click();
+    await expect(page.locator('button[aria-pressed=true]')).toHaveText('Midnight Vetiver');
+    await page.waitForTimeout(1_500);
+    const kanan = await page.locator('.scent-name .letter').evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().right)));
+    expect(kanan, `nama parfum di lebar ${width}`).toBeLessThanOrEqual(width);
+  }
+});

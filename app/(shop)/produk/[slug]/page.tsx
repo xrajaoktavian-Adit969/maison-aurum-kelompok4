@@ -6,6 +6,7 @@ import { addToCart } from '@/app/lib/actions';
 import { fetchProductBySlug, fetchProductReviews, fetchUserReview } from '@/app/lib/data';
 import { formatDate, formatRupiah } from '@/app/lib/utils';
 import { ProductVisual } from '@/app/ui/product-visual';
+import { ScentVisual } from '@/app/ui/scent-visual';
 import { ReviewForm } from '@/app/ui/review-form';
 import { Stars } from '@/app/ui/stars';
 import { WishlistButton } from '@/app/ui/wishlist-button';
@@ -51,12 +52,13 @@ export default async function ProductDetailPage(props: Props) {
 
       <div className="grid gap-12 lg:grid-cols-2">
         {/* Visual */}
-        <div className="relative flex aspect-square items-center justify-center overflow-hidden border border-gold-600/25 bg-[radial-gradient(ellipse_at_50%_40%,#2a251c_0%,#0d0c0b_75%)] lg:aspect-[4/5]">
-          <div className="absolute h-3/4 w-3/4 animate-glow rounded-full bg-gold-500/15 blur-3xl" />
-          <div className="relative h-4/5 w-3/5 animate-float">
+        {product.image_url ? (
+          <div className="aspect-square overflow-hidden lg:aspect-[4/5]">
             <ProductVisual accent={product.accent} imageUrl={product.image_url} size={product.size_ml} name={product.name} />
           </div>
-        </div>
+        ) : (
+          <ScentVisual accent={product.accent} size={product.size_ml} name={product.name} className="aspect-square lg:sticky lg:top-24 lg:aspect-auto lg:h-[min(calc(100svh-8rem),46rem)]" />
+        )}
 
         {/* Info */}
         <div className="animate-fade-up">

@@ -41,7 +41,7 @@ export async function Navbar() {
           <span className="mt-1 whitespace-nowrap text-[8px] uppercase tracking-[0.25em] text-cream/40 sm:text-[9px] sm:tracking-[0.4em]">{SITE.tagline}</span>
         </Link>
 
-        <nav className="hidden items-center gap-9 md:flex">
+        <nav className="hidden items-center gap-9 lg:flex">
           {links.map((l) => (
             <Link
               key={l.label}
@@ -63,7 +63,7 @@ export async function Navbar() {
             <Badge n={cart} />
           </Link>
 
-          <div className="hidden items-center gap-4 border-l border-gold-600/30 pl-5 md:flex">
+          <div className="hidden items-center gap-4 border-l border-gold-600/30 pl-5 lg:flex">
             {user ? (
               <>
                 {user.role === 'admin' && (

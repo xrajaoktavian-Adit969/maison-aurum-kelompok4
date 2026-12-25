@@ -71,7 +71,121 @@ body {
   transform: none;
 }
 
+/* ===== Panggung aroma di beranda ===== */
+.scent-name {
+  font-family: var(--font-display), Georgia, serif;
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  color: #f5efe2;
+  /* Ukuran mengikuti kata terpanjang, supaya selalu muat di sebelah botol */
+  font-size: min(calc(172cqw / var(--len)), 24cqw, 9rem);
+}
+@media (min-width: 1024px) {
+  .scent-name {
+    font-size: min(calc(80cqw / var(--len)), 13.5cqw);
+  }
+}
+.letter {
+  display: inline-block;
+  animation: letter 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 38ms);
+}
+@keyframes letter {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(0.12em) scale(1.12);
+  }
+}
+.scent-progress {
+  transform-origin: left;
+  animation: progress 7s linear both;
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Kartu produk: latar sewarna isi botol, menyemprot saat ditunjuk */
+.scent-card {
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    color-mix(in oklab, var(--acc) 72%, #14110d),
+    color-mix(in oklab, var(--acc) 26%, #0b0a09) 82%
+  );
+}
+.puff {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 45%;
+  aspect-ratio: 1;
+  margin-left: -22.5%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--acc) 35%, #fff) 0%, transparent 68%);
+  opacity: 0;
+}
+.group:hover .puff {
+  animation: puff 1.5s ease-out;
+}
+.group:hover .puff-2 {
+  animation-delay: 0.12s;
+  --dx: 55%;
+}
+@keyframes puff {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, -60%), -45%) scale(2.6);
+  }
+}
+
+/* Penggeser waktu: gagang bawaan disembunyikan karena garisnya digambar sendiri */
+.time-range {
+  appearance: none;
+  background: none;
+}
+.time-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 100%;
+}
+.time-range::-moz-range-thumb {
+  width: 1px;
+  height: 100%;
+  border: 0;
+  background: none;
+}
+
+:focus-visible {
+  outline: 2px solid #f0e2bd;
+  outline-offset: 3px;
+}
+.admin-light :focus-visible {
+  outline-color: #8a6420;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .letter,
+  .scent-progress,
+  .puff {
+    animation: none !important;
+  }
   .reveal,
   .animate-fade-up,
   .animate-float,
