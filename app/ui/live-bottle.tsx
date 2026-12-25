@@ -108,7 +108,9 @@ export function LiveBottle({
     };
   }, []);
 
-  useEffect(() => kick.current(7), [accent]);
+  useEffect(() => {
+    kick.current(7);
+  }, [accent]);
 
   return (
     <svg ref={svg} viewBox="0 0 200 300" aria-hidden="true" className={`overflow-visible ${className}`}>

@@ -43,7 +43,9 @@ export function ScentStage({ scents }: { scents: Scent[] }) {
 
   const scent = scents[index];
 
-  useEffect(() => setAroma(scent.accent), [scent.accent]);
+  useEffect(() => {
+    setAroma(scent.accent);
+  }, [scent.accent]);
   useEffect(() => () => setAroma(GOLD), []);
 
   const words = scent.name.split(' ');
