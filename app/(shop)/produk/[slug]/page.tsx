@@ -42,7 +42,7 @@ export default async function ProductDetailPage(props: Props) {
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-12 md:px-8">
-      <nav className="mb-8 text-xs uppercase tracking-[0.2em] text-cream/40">
+      <nav className="mb-8 [overflow-wrap:anywhere] text-xs uppercase tracking-[0.2em] text-cream/40">
         <Link href="/" className="hover:text-gold-300">Beranda</Link> /{' '}
         <Link href="/produk" className="hover:text-gold-300">Koleksi</Link> /{' '}
         <Link href={`/produk?kategori=${product.category}`} className="hover:text-gold-300">{product.category}</Link> /{' '}
@@ -63,7 +63,7 @@ export default async function ProductDetailPage(props: Props) {
           <p className="eyebrow">
             {product.brand} · {product.category}
           </p>
-          <h1 className="mt-4 font-display text-5xl leading-tight md:text-6xl">{product.name}</h1>
+          <h1 className="mt-4 font-display text-5xl leading-tight [overflow-wrap:anywhere] md:text-6xl">{product.name}</h1>
           <div className="mt-4 flex items-center gap-3 text-sm text-cream/55">
             <Stars rating={product.avg_rating} />
             <span>
