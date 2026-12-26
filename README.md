@@ -1,6 +1,6 @@
 # Maison Aurum (Kelompok 4, Web Technology)
 
-Website penjualan parfum mewah. Next.js 15 + Neon Postgres + NextAuth.
+Website penjualan parfum mewah. Next.js 16 + Neon Postgres + NextAuth. Website: https://maison-aurum-kelompok4.vercel.app
 
 ## Anggota dan branch (Feature Branch Workflow)
 
@@ -10,7 +10,7 @@ Website penjualan parfum mewah. Next.js 15 + Neon Postgres + NextAuth.
 | Dimas Malikusshaleh (S3420230025) | `dimas-login` | Login, daftar akun, logout, proteksi halaman, role admin/pelanggan |
 | Dendi Yusro Romadon (S3420230013) | `dendi-dashboard` | Dashboard admin: statistik, grafik bulanan, kelola produk dan stok, kelola transaksi |
 
-`main` hanya berisi kerangka dasar (konfigurasi, database, komponen bersama). Setiap modul dikerjakan di branch masing-masing lalu digabung ke `main` lewat Pull Request.
+`main` berisi website lengkap, dan itulah yang tampil di Vercel. Setiap modul dikerjakan di branch masing-masing lalu digabung ke `main` lewat Pull Request.
 
 ## Menjalankan
 
