@@ -10,6 +10,7 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   return (
     <>
@@ -71,13 +72,24 @@ export default function RegisterPage() {
           <label className="label-lux" htmlFor="confirm">Ulangi Kata Sandi</label>
           <input
             id="confirm"
-            type="password"
+            type={showConfirmPassword ? 'text' : 'password'}
             name="confirm"
             required
             minLength={6}
             autoComplete="new-password"
             className="input-lux"
           />
+
+          <button
+            type="button"
+            aria-controls="confirm"
+            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            className="mt-2 text-xs text-gold-300 hover:underline"
+          >
+            {showConfirmPassword
+              ? 'Sembunyikan Konfirmasi Password'
+              : 'Lihat Konfirmasi Password'}
+          </button>
         </div>
 
         <div aria-live="polite" aria-atomic="true">
