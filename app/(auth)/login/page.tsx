@@ -9,6 +9,7 @@ export default function LoginPage() {
   const [errorMessage, formAction, isPending] = useActionState(authenticate, undefined);
   // dikontrol supaya email tidak terhapus saat form di-reset React setelah gagal login
   const [email, setEmail] = useState('');
+  const [lihat, setLihat] = useState(false);
 
   return (
     <>
@@ -34,7 +35,7 @@ export default function LoginPage() {
           <label className="label-lux" htmlFor="password">Kata Sandi</label>
           <input
             id="password"
-            type="password"
+            type={lihat ? 'text' : 'password'}
             name="password"
             placeholder="Masukkan kata sandi"
             required
@@ -43,6 +44,10 @@ export default function LoginPage() {
             className="input-lux"
           />
         </div>
+
+        <button type="button" onClick={() => setLihat(!lihat)} className="text-xs text-gold-300 hover:underline">
+          {lihat ? 'Sembunyikan password' : 'Lihat password'}
+        </button>
 
         <div aria-live="polite" aria-atomic="true">
           {errorMessage && (
