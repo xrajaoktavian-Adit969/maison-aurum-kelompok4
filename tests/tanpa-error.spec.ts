@@ -35,3 +35,20 @@ test('tidak ada error di semua halaman, termasuk saat meninggalkannya', async ({
 
   expect(temuan).toEqual([]);
 });
+
+test('halaman panjang tetap utuh di koneksi lambat', async ({ page }) => {
+  test.setTimeout(180_000);
+  await login(page, ADMIN);
+  const temuan = catat(page);
+  const cdp = await page.context().newCDPSession(page);
+  for (const alamat of ['/', '/produk', '/admin']) {
+    await page.goto(alamat);
+    for (const kbps of [400, 150, 60, 400, 150, 60, 400, 150]) {
+      const kecepatan = kbps * 1024;
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 20, downloadThroughput: kecepatan, uploadThroughput: kecepatan });
+      await page.goto(alamat);
+      await page.waitForTimeout(100);
+    }
+  }
+  expect(temuan).toEqual([]);
+});
