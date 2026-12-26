@@ -5,12 +5,30 @@ import Link from 'next/link';
 import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import { register } from '@/app/lib/auth-actions';
 
+function estimateStrength(value: string) {
+  if (!value) return null;
+
+  const groups = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^a-zA-Z0-9]/]
+    .filter(pattern => pattern.test(value)).length;
+
+  if (value.length < 8 || new Set(value).size < 5) {
+    return { label: 'Lemah', color: 'text-red-400' };
+  }
+
+  if (value.length >= 12 && groups >= 3) {
+    return { label: 'Kuat', color: 'text-green-400' };
+  }
+
+  return { label: 'Sedang', color: 'text-yellow-400' };
+}
+
 export default function RegisterPage() {
   const [errorMessage, formAction, isPending] = useActionState(register, undefined);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [strength, setStrength] = useState<ReturnType<typeof estimateStrength>>(null);
 
   return (
     <>
@@ -19,7 +37,11 @@ export default function RegisterPage() {
         Daftar untuk memesan, menyimpan wishlist, dan menulis ulasan.
       </p>
 
-      <form action={formAction} className="mt-10 space-y-5">
+      <form
+        action={formAction}
+        onReset={() => setStrength(null)}
+        className="mt-10 space-y-5"
+      >
         <div>
           <label className="label-lux" htmlFor="name">Nama Lengkap</label>
           <input
@@ -53,11 +75,21 @@ export default function RegisterPage() {
             id="password"
             type={showPassword ? 'text' : 'password'}
             name="password"
+            onChange={e => setStrength(estimateStrength(e.target.value))}
+            aria-describedby="password-strength"
             required
             minLength={6}
             autoComplete="new-password"
             className="input-lux"
           />
+
+          <div id="password-strength" role="status">
+            {strength && (
+              <p className={`mt-2 text-xs ${strength.color}`}>
+                Perkiraan kekuatan kata sandi: {strength.label}
+              </p>
+            )}
+          </div>
 
           <button
             type="button"
