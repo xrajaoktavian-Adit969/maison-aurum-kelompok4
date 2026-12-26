@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import { register } from '@/app/lib/auth-actions';
@@ -30,20 +30,46 @@ export default function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [strength, setStrength] = useState<ReturnType<typeof estimateStrength>>(null);
 
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const confirmRef = useRef<HTMLInputElement>(null);
+  const [match, setMatch] = useState<boolean | null>(null);
+
+  function checkMatch() {
+    const password = passwordRef.current;
+    const confirmation = confirmRef.current;
+
+    if (!password || !confirmation) return;
+
+    const result = confirmation.value === ''
+      ? null
+      : password.value === confirmation.value;
+
+    setMatch(result);
+  }
+
   return (
     <>
-      <h1 className="text-center font-display text-4xl">Buat Akun</h1>
+      <h1 className="text-center font-display text-4xl">
+        Buat Akun
+      </h1>
+
       <p className="mt-2 text-center text-sm text-cream/50">
         Daftar untuk memesan, menyimpan wishlist, dan menulis ulasan.
       </p>
 
       <form
         action={formAction}
-        onReset={() => setStrength(null)}
+        onReset={() => {
+          setStrength(null);
+          setMatch(null);
+        }}
         className="mt-10 space-y-5"
       >
         <div>
-          <label className="label-lux" htmlFor="name">Nama Lengkap</label>
+          <label className="label-lux" htmlFor="name">
+            Nama Lengkap
+          </label>
+
           <input
             id="name"
             name="name"
@@ -56,7 +82,10 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label className="label-lux" htmlFor="email">Email</label>
+          <label className="label-lux" htmlFor="email">
+            Email
+          </label>
+
           <input
             id="email"
             type="email"
@@ -70,12 +99,19 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label className="label-lux" htmlFor="password">Kata Sandi</label>
+          <label className="label-lux" htmlFor="password">
+            Kata Sandi
+          </label>
+
           <input
             id="password"
             type={showPassword ? 'text' : 'password'}
             name="password"
-            onChange={e => setStrength(estimateStrength(e.target.value))}
+            ref={passwordRef}
+            onChange={(e) => {
+              setStrength(estimateStrength(e.target.value));
+              checkMatch();
+            }}
             aria-describedby="password-strength"
             required
             minLength={6}
@@ -101,16 +137,39 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label className="label-lux" htmlFor="confirm">Ulangi Kata Sandi</label>
+          <label className="label-lux" htmlFor="confirm">
+            Ulangi Kata Sandi
+          </label>
+
           <input
             id="confirm"
             type={showConfirmPassword ? 'text' : 'password'}
             name="confirm"
+            ref={confirmRef}
+            onChange={checkMatch}
+            aria-invalid={match === false}
+            aria-describedby="password-match"
             required
             minLength={6}
             autoComplete="new-password"
             className="input-lux"
           />
+
+          <div id="password-match" role="status">
+            {match !== null && (
+              <p
+                className={
+                  match
+                    ? 'mt-2 text-xs text-green-400'
+                    : 'mt-2 text-xs text-red-400'
+                }
+              >
+                {match
+                  ? 'Kata sandi cocok.'
+                  : 'Konfirmasi kata sandi tidak cocok.'}
+              </p>
+            )}
+          </div>
 
           <button
             type="button"
@@ -133,14 +192,21 @@ export default function RegisterPage() {
           )}
         </div>
 
-        <button type="submit" disabled={isPending} className="btn-gold w-full">
+        <button
+          type="submit"
+          disabled={isPending}
+          className="btn-gold w-full"
+        >
           {isPending ? 'Mendaftarkan…' : 'Daftar'}
         </button>
       </form>
 
       <p className="mt-8 text-center text-sm text-cream/50">
         Sudah punya akun?{' '}
-        <Link href="/login" className="text-gold-300 underline-offset-4 hover:underline">
+        <Link
+          href="/login"
+          className="text-gold-300 underline-offset-4 hover:underline"
+        >
           Masuk
         </Link>
       </p>
