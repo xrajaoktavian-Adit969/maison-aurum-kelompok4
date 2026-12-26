@@ -9,28 +9,75 @@ export default function RegisterPage() {
   const [errorMessage, formAction, isPending] = useActionState(register, undefined);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <>
       <h1 className="text-center font-display text-4xl">Buat Akun</h1>
-      <p className="mt-2 text-center text-sm text-cream/50">Daftar untuk memesan, menyimpan wishlist, dan menulis ulasan.</p>
+      <p className="mt-2 text-center text-sm text-cream/50">
+        Daftar untuk memesan, menyimpan wishlist, dan menulis ulasan.
+      </p>
 
       <form action={formAction} className="mt-10 space-y-5">
         <div>
           <label className="label-lux" htmlFor="name">Nama Lengkap</label>
-          <input id="name" name="name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" className="input-lux" />
+          <input
+            id="name"
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            autoComplete="name"
+            className="input-lux"
+          />
         </div>
+
         <div>
           <label className="label-lux" htmlFor="email">Email</label>
-          <input id="email" type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className="input-lux" />
+          <input
+            id="email"
+            type="email"
+            name="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+            className="input-lux"
+          />
         </div>
+
         <div>
           <label className="label-lux" htmlFor="password">Kata Sandi</label>
-          <input id="password" type="password" name="password" required minLength={6} autoComplete="new-password" className="input-lux" />
+          <input
+            id="password"
+            type={showPassword ? 'text' : 'password'}
+            name="password"
+            required
+            minLength={6}
+            autoComplete="new-password"
+            className="input-lux"
+          />
+
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="mt-2 text-xs text-gold-300 hover:underline"
+          >
+            {showPassword ? 'Sembunyikan Password' : 'Lihat Password'}
+          </button>
         </div>
+
         <div>
           <label className="label-lux" htmlFor="confirm">Ulangi Kata Sandi</label>
-          <input id="confirm" type="password" name="confirm" required minLength={6} autoComplete="new-password" className="input-lux" />
+          <input
+            id="confirm"
+            type="password"
+            name="confirm"
+            required
+            minLength={6}
+            autoComplete="new-password"
+            className="input-lux"
+          />
         </div>
 
         <div aria-live="polite" aria-atomic="true">
