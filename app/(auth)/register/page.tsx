@@ -103,6 +103,10 @@ export default function RegisterPage() {
             Kata Sandi
           </label>
 
+          <p id="password-help" className="mb-2 text-xs text-cream/70">
+            Gunakan 6–72 karakter. Ulangi kata sandi yang sama di kolom berikutnya.
+          </p>
+
           <input
             id="password"
             type={showPassword ? 'text' : 'password'}
@@ -112,9 +116,10 @@ export default function RegisterPage() {
               setStrength(estimateStrength(e.target.value));
               checkMatch();
             }}
-            aria-describedby="password-strength"
+            aria-describedby="password-help password-strength"
             required
             minLength={6}
+            maxLength={72}
             autoComplete="new-password"
             className="input-lux"
           />
@@ -148,9 +153,10 @@ export default function RegisterPage() {
             ref={confirmRef}
             onChange={checkMatch}
             aria-invalid={match === false}
-            aria-describedby="password-match"
+            aria-describedby="password-help password-match"
             required
             minLength={6}
+            maxLength={72}
             autoComplete="new-password"
             className="input-lux"
           />
