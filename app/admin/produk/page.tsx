@@ -39,7 +39,11 @@ export default async function AdminProducts(props: {
         </Link>
       </div>
 
-      <form method="get" className="flex flex-wrap items-center gap-3">
+      <form
+        key={JSON.stringify([q, stok])}
+        method="get"
+        className="flex flex-wrap items-center gap-3"
+      >
         <input
           name="q"
           aria-label="Cari nama atau kategori"
@@ -64,6 +68,16 @@ export default async function AdminProducts(props: {
         <button className="btn-outline btn-sm !py-3" type="submit">
           Cari
         </button>
+
+        {(q !== '' || stok !== '') && (
+          <Link
+            href="/admin/produk"
+            aria-label="Reset pencarian dan filter stok"
+            className="btn-outline btn-sm !py-3"
+          >
+            Reset
+          </Link>
+        )}
       </form>
 
       <div className="card-lux overflow-x-auto">
