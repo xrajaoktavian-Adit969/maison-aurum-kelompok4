@@ -26,6 +26,7 @@ export function ProductForm({
     {} as ProductFormState
   );
 
+  const [description, setDescription] = useState(product?.description ?? '');
   const [imageUrl, setImageUrl] = useState(product?.image_url ?? '');
   const [preview, setPreview] = useState('');
   const [failed, setFailed] = useState(false);
@@ -153,13 +154,24 @@ export function ProductForm({
           <label className="label-lux" htmlFor="description">
             Deskripsi
           </label>
+
           <textarea
             id="description"
             name="description"
             rows={3}
-            defaultValue={product?.description}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            maxLength={1000}
+            aria-describedby="description-count"
             className="input-lux resize-none"
           />
+
+          <p
+            id="description-count"
+            className="mt-1 text-right text-xs text-cream/60"
+          >
+            {description.length} / 1000 karakter
+          </p>
         </div>
 
         <div>
