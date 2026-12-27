@@ -20,7 +20,7 @@ const ProductSchema = z.object({
   price: z.coerce.number().int().min(0, 'Harga tidak boleh negatif.').max(100_000_000),
   stock: z.coerce.number().int().min(0, 'Stok tidak boleh negatif.').max(100_000),
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Warna harus berformat #rrggbb.'),
-  description: z.string().trim().max(1000),
+  description: z.string().transform((v) => v.replace(/\r\n/g, '\n').trim()).pipe(z.string().max(1000, 'Deskripsi maksimal 1000 karakter.')),
   top_notes: z.string().trim().max(200),
   heart_notes: z.string().trim().max(200),
   base_notes: z.string().trim().max(200),
