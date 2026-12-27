@@ -10,18 +10,28 @@ import { ProductVisual } from '@/app/ui/product-visual';
 
 export const metadata: Metadata = { title: 'Kelola Produk' };
 
-export default async function AdminProducts(props: { searchParams: Promise<{ q?: string; page?: string }> }) {
+export default async function AdminProducts(props: {
+  searchParams: Promise<{ q?: string; page?: string; stok?: string }>;
+}) {
   const sp = await props.searchParams;
-  const q = sp.q?.trim() ?? '';
-  const page = Number(sp.page) || 1;
-  const { products, totalPages } = await fetchAdminProducts(q, page);
+  const q = typeof sp.q === 'string' ? sp.q.trim() : '';
+
+  const stok = sp.stok === 'habis' || sp.stok === 'menipis' || sp.stok === 'tersedia'
+    ? sp.stok
+    : '';
+
+  const { products, totalPages, current } = await fetchAdminProducts(
+    q, Number(sp.page) || 1, stok
+  );
 
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Manajemen</p>
-          <h1 className="mt-2 font-display text-4xl">Produk &amp; Stok</h1>
+          <h1 className="mt-2 font-display text-4xl">
+            Produk &amp; Stok
+          </h1>
         </div>
 
         <Link href="/admin/produk/create" className="btn-gold">
@@ -29,13 +39,27 @@ export default async function AdminProducts(props: { searchParams: Promise<{ q?:
         </Link>
       </div>
 
-      <form method="get" className="flex gap-3">
+      <form method="get" className="flex flex-wrap items-center gap-3">
         <input
           name="q"
+          aria-label="Cari nama atau kategori"
           defaultValue={q}
           placeholder="Cari nama atau kategori…"
           className="input-lux max-w-sm"
         />
+
+        <select
+          key={stok}
+          name="stok"
+          aria-label="Filter stok"
+          defaultValue={stok}
+          className="input-lux max-w-xs"
+        >
+          <option value="">Semua stok</option>
+          <option value="habis">Stok habis (0)</option>
+          <option value="menipis">Stok menipis (1–5)</option>
+          <option value="tersedia">Stok di atas 5</option>
+        </select>
 
         <button className="btn-outline btn-sm !py-3" type="submit">
           Cari
@@ -58,7 +82,10 @@ export default async function AdminProducts(props: { searchParams: Promise<{ q?:
           <tbody className="divide-y divide-gold-600/15">
             {products.length === 0 && (
               <tr>
-                <td colSpan={6} className="p-10 text-center text-cream/45">
+                <td
+                  colSpan={6}
+                  className="p-10 text-center text-cream/45"
+                >
                   Produk tidak ditemukan.
                 </td>
               </tr>
@@ -143,9 +170,9 @@ export default async function AdminProducts(props: { searchParams: Promise<{ q?:
 
       <Pagination
         totalPages={totalPages}
-        current={page}
+        current={current}
         basePath="/admin/produk"
-        params={{ q }}
+        params={{ q, stok }}
       />
     </div>
   );
