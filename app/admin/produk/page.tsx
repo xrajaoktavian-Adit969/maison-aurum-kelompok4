@@ -47,6 +47,7 @@ export default async function AdminProducts(props: { searchParams: Promise<{ q?:
               <th className="p-4 text-right font-medium">Aksi</th>
             </tr>
           </thead>
+
           <tbody className="divide-y divide-gold-600/15">
             {products.length === 0 && (
               <tr>
@@ -55,6 +56,7 @@ export default async function AdminProducts(props: { searchParams: Promise<{ q?:
                 </td>
               </tr>
             )}
+
             {products.map((p) => (
               <tr key={p.id} className="hover:bg-gold-500/5">
                 <td className="p-4">
@@ -68,14 +70,33 @@ export default async function AdminProducts(props: { searchParams: Promise<{ q?:
                     </div>
                   </div>
                 </td>
-                <td className="p-4 capitalize text-cream/70">{p.category}</td>
-                <td className="p-4 text-gold-300">{formatRupiah(p.price)}</td>
+
+                <td className="p-4 capitalize text-cream/70">
+                  {p.category}
+                </td>
+
+                <td className="p-4 text-gold-300">
+                  {formatRupiah(p.price)}
+                </td>
+
                 <td className="p-4">
-                  <span className={p.stock === 0 ? 'text-rose-300' : p.stock <= 5 ? 'text-amber-300' : 'text-emerald-300'}>
-                    {p.stock}
+                  <span
+                    className={
+                      p.stock === 0
+                        ? 'text-rose-300'
+                        : p.stock <= 5
+                        ? 'text-amber-300'
+                        : 'text-emerald-300'
+                    }
+                  >
+                    {p.stock === 0 ? 'Stok Habis' : p.stock}
                   </span>
                 </td>
-                <td className="p-4 text-cream/60">{p.featured ? '✦ Ya' : '—'}</td>
+
+                <td className="p-4 text-cream/60">
+                  {p.featured ? '✦ Ya' : '—'}
+                </td>
+
                 <td className="p-4">
                   <div className="flex justify-end gap-2">
                     <Link
@@ -86,7 +107,11 @@ export default async function AdminProducts(props: { searchParams: Promise<{ q?:
                     >
                       <PencilIcon className="h-4 w-4" />
                     </Link>
-                    <DeleteButton action={deleteProduct.bind(null, p.id)} message={`Hapus parfum "${p.name}"?`} />
+
+                    <DeleteButton
+                      action={deleteProduct.bind(null, p.id)}
+                      message={`Hapus parfum "${p.name}"?`}
+                    />
                   </div>
                 </td>
               </tr>
@@ -95,7 +120,12 @@ export default async function AdminProducts(props: { searchParams: Promise<{ q?:
         </table>
       </div>
 
-      <Pagination totalPages={totalPages} current={page} basePath="/admin/produk" params={{ q }} />
+      <Pagination
+        totalPages={totalPages}
+        current={page}
+        basePath="/admin/produk"
+        params={{ q }}
+      />
     </div>
   );
 }
