@@ -23,13 +23,20 @@ export default async function AdminProducts(props: { searchParams: Promise<{ q?:
           <p className="eyebrow">Manajemen</p>
           <h1 className="mt-2 font-display text-4xl">Produk &amp; Stok</h1>
         </div>
+
         <Link href="/admin/produk/create" className="btn-gold">
           <PlusIcon className="h-4 w-4" /> Tambah Parfum
         </Link>
       </div>
 
       <form method="get" className="flex gap-3">
-        <input name="q" defaultValue={q} placeholder="Cari nama atau kategori…" className="input-lux max-w-sm" />
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Cari nama atau kategori…"
+          className="input-lux max-w-sm"
+        />
+
         <button className="btn-outline btn-sm !py-3" type="submit">
           Cari
         </button>
@@ -62,11 +69,21 @@ export default async function AdminProducts(props: { searchParams: Promise<{ q?:
                 <td className="p-4">
                   <div className="flex items-center gap-4">
                     <div className="h-14 w-10 shrink-0 overflow-hidden bg-ink-700 p-0.5">
-                      <ProductVisual accent={p.accent} imageUrl={p.image_url} size={p.size_ml} name={p.name} />
+                      <ProductVisual
+                        accent={p.accent}
+                        imageUrl={p.image_url}
+                        size={p.size_ml}
+                        name={p.name}
+                      />
                     </div>
+
                     <div>
-                      <p className="font-display text-lg">{p.name}</p>
-                      <p className="text-xs text-cream/40">{p.size_ml} ml</p>
+                      <p className="font-display text-lg">
+                        {p.name}
+                      </p>
+                      <p className="text-xs text-cream/40">
+                        {p.size_ml} ml
+                      </p>
                     </div>
                   </div>
                 </td>
@@ -89,7 +106,11 @@ export default async function AdminProducts(props: { searchParams: Promise<{ q?:
                         : 'text-emerald-300'
                     }
                   >
-                    {p.stock === 0 ? 'Stok Habis' : p.stock}
+                    {p.stock === 0
+                      ? 'Stok Habis'
+                      : p.stock <= 5
+                        ? `${p.stock} (Stok Menipis)`
+                        : p.stock}
                   </span>
                 </td>
 
